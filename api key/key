@@ -1,0 +1,13 @@
+ const firebaseConfig={
+   apiKey: "AIzaSyCbZaL2LcrI84mCsGhgj7KGLbzlbwNfgTg",
+    authDomain: "vibe-4a5d6.firebaseapp.com",
+    databaseURL:"https://vibe-4a5d6-default-rtdb.firebaseio.com",
+    projectId: "vibe-4a5d6",
+    storageBucket: "vibe-4a5d6.firebasestorage.app",
+    messagingSenderId: "499160976359",
+    appId: "1:499160976359:web:8f4edc29455f66c9dc4b42",
+    measurementId: "G-2KDV6V76L0"
+};
+
+    const CLOUD_NAME = "dtdvur5lw";
+const UPLOAD_PRESET = "vybevybe";

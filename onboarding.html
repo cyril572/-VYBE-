@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Set up your profile | VYBE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/jpeg" href="favicon.jpg">
+<style>
+:root{
+  --bg:#ffffff; --surface:#f5f0ff; --line:#e2d9f5;
+  --text:#1a1233; --muted:#6d6585;
+  --brand:#7a3cf0; --brand-dark:#5f26cf;
+  --danger:#d63a3a; --radius:14px;
+}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--text);font:400 1rem/1.5 "Figtree",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+
+.wrap{max-width:420px;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;gap:1.5rem;
+  padding:calc(1.25rem + env(safe-area-inset-top,0px)) 1.25rem calc(1.5rem + env(safe-area-inset-bottom,0px))}
+
+.top{display:flex;align-items:center;gap:1rem;min-height:40px}
+.back{background:none;border:0;color:var(--brand);font:600 .95rem "Figtree",sans-serif;cursor:pointer;padding:.5rem 0}
+.progress{flex:1;height:6px;background:var(--surface);border-radius:99px;overflow:hidden}
+#bar{height:100%;width:0;background:var(--brand);border-radius:99px;transition:width .25s ease}
+
+.step{display:flex;flex-direction:column;gap:1.25rem;flex:1}
+h1{font:700 1.8rem/1.2 "Bricolage Grotesque",system-ui,sans-serif}
+.sub{color:var(--muted);margin-top:.35rem}
+.step .btn{margin-top:auto}
+
+.field{display:flex;flex-direction:column;gap:.35rem}
+label{font-weight:600;font-size:.95rem}
+small{color:var(--muted);font-size:.82rem}
+
+input[type=text],select,textarea{width:100%;background:var(--surface);color:var(--text);
+  border:1.5px solid var(--line);border-radius:var(--radius);padding:0 1rem;font:inherit;font-size:1rem;height:52px}
+textarea{height:100px;padding:.8rem 1rem;resize:none}
+input::placeholder,textarea::placeholder{color:#a398c2}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 4px #7a3cf01f}
+.count{text-align:right}
+
+.avatar-pick{align-self:center;width:112px;height:112px;border-radius:50%;background:var(--surface);
+  border:2px dashed var(--line);display:grid;place-items:center;cursor:pointer;overflow:hidden;color:var(--brand);padding:0}
+.avatar-pick img{width:100%;height:100%;object-fit:cover}
+.avatar-hint{align-self:center;color:var(--brand);font-weight:600;font-size:.92rem;background:none;border:0;cursor:pointer}
+
+.chips{display:flex;flex-wrap:wrap;gap:.6rem}
+.chip{background:var(--surface);color:var(--text);border:1.5px solid var(--line);border-radius:99px;
+  padding:.6rem 1.05rem;font:500 .95rem "Figtree",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+
+.btn{height:52px;border-radius:var(--radius);font:600 1rem "Figtree",sans-serif;cursor:pointer;width:100%;
+  background:var(--brand);color:#fff;border:0;transition:background .15s ease,transform .1s ease}
+.btn:hover{background:var(--brand-dark)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.6;cursor:wait}
+
+.error{color:var(--danger);font-size:.92rem}
+
+.done{align-items:center;text-align:center;justify-content:center}
+.done .check{width:96px;height:96px;border-radius:50%;background:var(--brand);display:grid;place-items:center}
+.done .btn{margin-top:1rem}
+.done-avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--brand)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app" class="wrap" hidden>
+
+  <div class="top" id="top">
+    <button id="back" class="back" type="button" hidden>Back</button>
+    <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+  </div>
+
+  <!-- 1. Profile -->
+  <section class="step" data-step="0">
+    <header>
+      <h1>Set up your profile</h1>
+      <p class="sub">Add a photo and tell people who you are.</p>
+    </header>
+
+    <input id="photo" type="file" accept="image/*" hidden>
+    <button id="pick" class="avatar-pick" type="button" aria-label="Choose a profile photo">
+      <svg id="cam" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      <img id="preview" alt="Your profile photo" hidden>
+    </button>
+    <button id="pick2" class="avatar-hint" type="button">Add photo</button>
+
+    <div class="field">
+      <label for="name">Your name</label>
+      <input id="name" type="text" autocomplete="name" maxlength="50" placeholder="Your name">
+    </div>
+    <div class="field">
+      <label for="bio">Bio (optional)</label>
+      <textarea id="bio" maxlength="150" placeholder="Creator, dancer, comedian..."></textarea>
+      <small class="count"><span id="bio-count">0</span>/150</small>
+    </div>
+
+    <p class="error" role="alert" hidden></p>
+    <button class="btn" type="button" data-next>Continue</button>
+  </section>
+
+  <!-- 2. Location -->
+  <section class="step" data-step="1" hidden>
+    <header>
+      <h1>Where are you based?</h1>
+      <p class="sub">We use this to show you people and events near you.</p>
+    </header>
+    <div class="field">
+      <label for="country">Country</label>
+      <select id="country"></select>
+    </div>
+    <div class="field">
+      <label for="city">City or town (optional)</label>
+      <input id="city" type="text" autocomplete="address-level2" maxlength="60" placeholder="Lagos">
+    </div>
+    <p class="error" role="alert" hidden></p>
+    <button class="btn" type="button" data-next>Continue</button>
+  </section>
+
+  <!-- 3. Languages -->
+  <section class="step" data-step="2" hidden>
+    <header>
+      <h1>Which languages do you speak?</h1>
+      <p class="sub">Pick all that apply.</p>
+    </header>
+    <div id="lang-chips" class="chips"></div>
+    <p class="error" role="alert" hidden></p>
+    <button class="btn" type="button" data-next>Continue</button>
+  </section>
+
+  <!-- 4. Interests -->
+  <section class="step" data-step="3" hidden>
+    <header>
+      <h1>What are you into?</h1>
+      <p class="sub">Pick at least 3. We'll tune your feed to match.</p>
+    </header>
+    <div id="interest-chips" class="chips"></div>
+    <p class="error" role="alert" hidden></p>
+    <button class="btn" type="button" data-next>Finish</button>
+  </section>
+
+  <!-- 5. All set -->
+  <section class="step done" data-step="4" hidden>
+    <div class="check" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    </div>
+    <img id="done-avatar" class="done-avatar" alt="" hidden>
+    <header>
+      <h1 id="done-title">You're all set!</h1>
+      <p class="sub">Your profile is ready. Let's find your vibe.</p>
+    </header>
+    <button id="finish" class="btn" type="button">Start exploring</button>
+  </section>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+/* ====== FILL THIS IN ====== */
+const firebaseConfig = {
+    apiKey: "AIzaSyCbZaL2LcrI84mCsGhgj7KGLbzlbwNfgTg",
+    authDomain: "vibe-4a5d6.firebaseapp.com",
+     databaseURL:"https://vibe-4a5d6-default-rtdb.firebaseio.com",
+    projectId: "vibe-4a5d6",
+    storageBucket: "vibe-4a5d6.firebasestorage.app",
+    messagingSenderId: "499160976359",
+    appId: "1:499160976359:web:8f4edc29455f66c9dc4b42",
+    measurementId: "G-2KDV6V76L0"
+};
+  const CLOUD_NAME = "dtdvur5lw";
+const UPLOAD_PRESET = "vybevybe";
+
+// Where to go when onboarding is finished, and where signed-out users are sent
+const AFTER_ONBOARDING = "home.html";
+const LOGIN_PAGE = "login.html";
+/* ========================== */
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+// Long polling avoids the "client is offline" error on networks that block Firestore's default connection
+const db = getDatabase(app);
+
+const MAX_MB = 5;
+const COUNTRIES = ["Nigeria","Ghana","Kenya","South Africa","Egypt","Ethiopia","Tanzania","Uganda","Rwanda","Senegal","Côte d'Ivoire","Cameroon","Morocco","Algeria","Tunisia","Zambia","Zimbabwe","Angola","DR Congo","Mozambique","Botswana","Namibia","Mali","Burkina Faso","Benin","Togo","Sierra Leone","Liberia","Somalia","Sudan","Other"];
+const LANGUAGES = ["English","Pidgin","Yoruba","Igbo","Hausa","Swahili","Amharic","Zulu","Xhosa","Afrikaans","Twi","Arabic","French","Portuguese","Somali","Wolof","Other"];
+const INTERESTS = ["Music","Comedy","Dance","Fashion","Beauty","Food","Tech","Gaming","Sports","Film","Art","Education","Business","Travel","Faith","Fitness","Politics","Nature"];
+
+const $ = (s, r = document) => r.querySelector(s);
+const steps = [...document.querySelectorAll(".step")];
+const state = { step: 0, photoFile: null, photoURL: "", languages: new Set(), interests: new Set() };
+let currentUser = null;
+
+/* ---------- Setup ---------- */
+$("#country").innerHTML = `<option value="">Select your country</option>` + COUNTRIES.map(c => `<option>${c}</option>`).join("");
+
+function buildChips(id, items, set) {
+  const box = document.getElementById(id);
+  items.forEach(label => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip";
+    chip.textContent = label;
+    chip.setAttribute("aria-pressed", "false");
+    chip.addEventListener("click", () => {
+      const on = !set.has(label);
+      if (on) set.add(label); else set.delete(label);
+      chip.setAttribute("aria-pressed", String(on));
+    });
+    box.appendChild(chip);
+  });
+}
+buildChips("lang-chips", LANGUAGES, state.languages);
+buildChips("interest-chips", INTERESTS, state.interests);
+
+$("#bio").addEventListener("input", (e) => { $("#bio-count").textContent = e.target.value.length; });
+
+/* ---------- Photo ---------- */
+$("#pick").addEventListener("click", () => $("#photo").click());
+$("#pick2").addEventListener("click", () => $("#photo").click());
+$("#photo").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  state.photoFile = file;
+  $("#preview").src = URL.createObjectURL(file);
+  $("#preview").hidden = false;
+  $("#cam").hidden = true;
+  $("#pick2").textContent = "Change photo";
+});
+
+async function uploadToCloudinary(file) {
+  if (!file.type.startsWith("image/")) throw new Error("Choose an image file.");
+  if (file.size > MAX_MB * 1024 * 1024) throw new Error(`Image must be under ${MAX_MB}MB.`);
+  const body = new FormData();
+  body.append("file", file);
+  body.append("upload_preset", UPLOAD_PRESET);
+  body.append("folder", "vybe/avatars");
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, { method: "POST", body });
+  if (!res.ok) throw new Error("Photo upload failed. Check your connection and try again.");
+  const data = await res.json();
+  // Square, face-focused, auto format and quality (small files for slow data)
+  return data.secure_url.replace("/upload/", "/upload/c_fill,g_face,w_300,h_300,f_auto,q_auto/");
+}
+
+/* ---------- Navigation ---------- */
+function go(i) {
+  state.step = i;
+  steps.forEach((s, idx) => (s.hidden = idx !== i));
+  const done = i === steps.length - 1;
+  $("#top").hidden = done;
+  $("#back").hidden = i === 0;
+  $("#bar").style.width = ((i + 1) / (steps.length - 1)) * 100 + "%";
+  steps[i].querySelectorAll(".error").forEach(e => (e.hidden = true));
+  window.scrollTo(0, 0);
+}
+$("#back").addEventListener("click", () => go(state.step - 1));
+
+function showError(msg) {
+  const el = steps[state.step].querySelector(".error");
+  el.textContent = msg;
+  el.hidden = false;
+}
+
+// Waits up to 4 seconds so leaving the page can't cancel the save
+async function save(data) {
+  if (!currentUser) return;
+  const write = update(ref(db, "users/" + currentUser.uid), data)
+    .catch((err) => console.warn("Save failed:", err));
+  await Promise.race([write, new Promise((r) => setTimeout(r, 4000))]);
+}
+
+/* ---------- Continue buttons ---------- */
+document.querySelectorAll("[data-next]").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const s = state.step;
+    steps[s].querySelectorAll(".error").forEach(e => (e.hidden = true));
+
+    if (s === 0) {
+      const name = $("#name").value.trim();
+      const bio = $("#bio").value.trim();
+      if (!name) return showError("Enter your name.");
+      btn.disabled = true;
+      btn.textContent = state.photoFile ? "Uploading photo..." : "Saving...";
+      try {
+        if (state.photoFile) state.photoURL = await uploadToCloudinary(state.photoFile);
+        await updateProfile(currentUser, { displayName: name, ...(state.photoURL && { photoURL: state.photoURL }) }).catch(() => {});
+        await save({ name, bio, ...(state.photoURL && { photoURL: state.photoURL }) });
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "Continue";
+        return showError(err.message);
+      }
+      btn.disabled = false;
+      btn.textContent = "Continue";
+    }
+
+    if (s === 1) {
+      const country = $("#country").value;
+      if (!country) return showError("Select your country.");
+      save({ country, city: $("#city").value.trim() });
+    }
+
+    if (s === 2) {
+      if (state.languages.size < 1) return showError("Pick at least one language.");
+      save({ languages: [...state.languages] });
+    }
+
+    if (s === 3) {
+      if (state.interests.size < 3) return showError("Pick at least 3 interests.");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      await save({ interests: [...state.interests], onboarded: true, onboardedAt: serverTimestamp() });
+      btn.disabled = false;
+      btn.textContent = "Finish";
+
+      $("#done-title").textContent = "You're all set, " + ($("#name").value.trim().split(" ")[0] || "friend") + "!";
+      const img = state.photoURL || currentUser.photoURL;
+      if (img) { $("#done-avatar").src = img; $("#done-avatar").hidden = false; }
+    }
+
+    go(s + 1);
+  });
+});
+
+$("#finish").addEventListener("click", () => location.href = AFTER_ONBOARDING);
+
+/* ---------- Session guard ---------- */
+onAuthStateChanged(auth, (user) => {
+  if (!user) return location.replace(LOGIN_PAGE);
+  currentUser = user;
+  if (!$("#name").value) $("#name").value = user.displayName || "";
+  $("#app").hidden = false;
+  if ($("#app").dataset.ready !== "1") { $("#app").dataset.ready = "1"; go(0); }
+});
+</script>
+</body>
+</html>

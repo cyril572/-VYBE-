@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Notifications | VYBE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/jpeg" href="favicon.jpg">
+<style>
+:root{--bg:#fff;--surface:#f5f0ff;--line:#e2d9f5;--text:#1a1233;--muted:#6d6585;--brand:#7a3cf0;--brand-dark:#5f26cf;--radius:14px}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--text);font:400 1rem/1.5 "Figtree",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+ul{list-style:none;padding:0}
+
+.page{max-width:480px;min-height:100dvh;margin:0 auto;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom,0px))}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:.5rem;
+  padding:calc(.8rem + env(safe-area-inset-top,0px)) 1rem .6rem}
+.bar h1{flex:1;font:700 1.45rem/1.2 "Bricolage Grotesque",system-ui,sans-serif}
+.icon{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;margin-left:-.5rem}
+.icon:hover{background:var(--surface)}
+.link{color:var(--brand);font-weight:600;font-size:.9rem;padding:.4rem .2rem}
+.link:disabled{color:var(--muted);cursor:default}
+
+.chips{display:flex;gap:.5rem;padding:.25rem 1rem 1rem;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:.5rem 1rem;border-radius:99px;background:var(--surface);font-weight:600;font-size:.9rem;color:var(--muted)}
+.chip[aria-selected=true]{background:var(--brand);color:#fff}
+
+.grp{font-size:.85rem;font-weight:600;color:var(--muted);padding:.5rem 1rem .4rem}
+.row{display:flex;align-items:center;gap:.6rem;padding:.35rem 1rem}
+.row.unread{background:var(--surface)}
+.main{flex:1;min-width:0;display:flex;align-items:center;gap:.8rem;padding:.4rem 0}
+.unread .main::after{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--brand)}
+.ava{position:relative;flex:none;width:48px;height:48px}
+.av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#a66bff,#5b1fd6);color:#fff;display:grid;place-items:center;font-weight:700;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.ty{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--bg)}
+.unread .ty{border-color:var(--surface)}
+.ty.like{background:#e0457b}.ty.comment{background:var(--brand)}.ty.follow{background:#12a38a}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.line{overflow-wrap:anywhere}
+.tx small{color:var(--muted)}
+.fb{flex:none;background:var(--brand);color:#fff;font-weight:600;font-size:.85rem;padding:.5rem .9rem;border-radius:99px}
+.fb.on{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 1.5px var(--line)}
+
+.empty{display:flex;flex-direction:column;align-items:center;gap:.6rem;text-align:center;padding:4rem 2rem;color:var(--muted)}
+.empty .b{width:72px;height:72px;border-radius:50%;background:var(--surface);display:grid;place-items:center;color:var(--brand)}
+.empty h2{color:var(--text);font:700 1.25rem "Bricolage Grotesque",system-ui,sans-serif}
+.toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%);background:var(--text);color:#fff;padding:.7rem 1.1rem;border-radius:99px;font-weight:600;font-size:.9rem;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="bar">
+    <a class="icon" href="home.html" aria-label="Back to home">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    <h1>Notifications</h1>
+    <button id="readall" class="link" type="button" disabled>Mark all read</button>
+  </header>
+
+  <div class="chips" role="tablist" aria-label="Filter">
+    <button class="chip" role="tab" data-f="all" aria-selected="true">All</button>
+    <button class="chip" role="tab" data-f="like" aria-selected="false">Likes</button>
+    <button class="chip" role="tab" data-f="comment" aria-selected="false">Comments</button>
+    <button class="chip" role="tab" data-f="follow" aria-selected="false">Followers</button>
+  </div>
+
+  <main id="list" aria-live="polite"><p class="empty">Loading...</p></main>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, get, set, update, onValue, query, orderByChild, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+/* ====== FILL THIS IN ====== */
+const firebaseConfig = {
+   apiKey: "AIzaSyCbZaL2LcrI84mCsGhgj7KGLbzlbwNfgTg",
+    authDomain: "vibe-4a5d6.firebaseapp.com",
+    databaseURL:"https://vibe-4a5d6-default-rtdb.firebaseio.com",
+    projectId: "vibe-4a5d6",
+    storageBucket: "vibe-4a5d6.firebasestorage.app",
+    messagingSenderId: "499160976359",
+    appId: "1:499160976359:web:8f4edc29455f66c9dc4b42",
+    measurementId: "G-2KDV6V76L0"
+};
+const LOGIN = "login.html", HOME = "home.html";
+/* ========================== */
+
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getDatabase(app);
+const $ = (id) => document.getElementById(id);
+const list = $("list");
+
+let me = null, myProfile = {}, items = [], following = new Set(), filter = "all", loaded = false;
+
+const svg = (d) => `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  like: svg('<path d="M12 21s-8-5.3-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.7-8 11-8 11z"/>'),
+  comment: svg('<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>'),
+  follow: svg('<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/>')
+};
+const ACTION = { like: "liked your video", comment: "commented on your video", follow: "started following you" };
+
+const ago = (t) => {
+  if (!t) return "now";
+  const s = (Date.now() - t) / 1000;
+  return s < 60 ? "now" : s < 3600 ? Math.floor(s / 60) + "m ago" : s < 86400 ? Math.floor(s / 3600) + "h ago" : Math.floor(s / 86400) + "d ago";
+};
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2400);
+}
+
+function emptyState(title, text) {
+  list.innerHTML = `<div class="empty"><div class="b"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 004 0"/></svg></div><h2></h2><p></p></div>`;
+  list.querySelector("h2").textContent = title;
+  list.querySelector("p").textContent = text;
+}
+
+function rowEl(n) {
+  const li = document.createElement("li");
+  li.className = "row" + (n.read ? "" : " unread");
+  li.innerHTML = `<button class="main" type="button">
+      <span class="ava"><span class="av"></span><span class="ty ${n.type}">${ICON[n.type] || ""}</span></span>
+      <span class="tx"><span class="line"><b></b> <span class="act"></span></span><small></small></span>
+    </button>`;
+  const name = n.fromName || "Someone";
+  const av = li.querySelector(".av");
+  if (n.fromPhoto) { const i = new Image(); i.alt = ""; i.src = n.fromPhoto; av.replaceChildren(i); }
+  else av.textContent = name[0].toUpperCase();
+  li.querySelector("b").textContent = name;
+  li.querySelector(".act").textContent = n.type === "comment" && n.text ? `commented: "${n.text}"` : (ACTION[n.type] || "sent you a notification");
+  li.querySelector("small").textContent = ago(n.createdAt);
+
+  li.querySelector(".main").onclick = () => {
+    if (!n.read) update(ref(db, `notifications/${me}/${n.id}`), { read: true }).catch(() => {});
+    if (n.type !== "follow") location.href = HOME;
+  };
+
+  if (n.type === "follow" && n.fromUid) {
+    const fb = document.createElement("button");
+    fb.type = "button"; fb.className = "fb";
+    const on = following.has(n.fromUid);
+    fb.classList.toggle("on", on);
+    fb.textContent = on ? "Following" : "Follow back";
+    fb.onclick = () => followBack(n.fromUid);
+    li.appendChild(fb);
+  }
+  return li;
+}
+
+function render() {
+  if (!loaded) return;
+  $("readall").disabled = !items.some((n) => !n.read);
+  const rows = items.filter((n) => filter === "all" || n.type === filter);
+  if (!rows.length) {
+    return filter === "all"
+      ? emptyState("No notifications yet", "When people like, comment or follow you, you'll see it here.")
+      : emptyState("Nothing here", "No notifications of this kind yet.");
+  }
+  list.replaceChildren();
+  [["New", rows.filter((n) => !n.read)], ["Earlier", rows.filter((n) => n.read)]].forEach(([title, group]) => {
+    if (!group.length) return;
+    const h = document.createElement("h2");
+    h.className = "grp"; h.textContent = title;
+    const ul = document.createElement("ul");
+    group.forEach((n) => ul.appendChild(rowEl(n)));
+    list.append(h, ul);
+  });
+}
+
+async function followBack(uid) {
+  const on = !following.has(uid);
+  try {
+    await update(ref(db), { [`following/${me}/${uid}`]: on ? true : null, [`followers/${uid}/${me}`]: on ? true : null });
+    if (on) set(ref(db, `notifications/${uid}/follow_${me}`), {
+      type: "follow", fromUid: me, fromName: myProfile.name || auth.currentUser.displayName || (auth.currentUser.email || "").split("@")[0],
+      fromPhoto: myProfile.photoURL || auth.currentUser.photoURL || "", read: false, createdAt: serverTimestamp()
+    }).catch(() => {});
+  } catch { toast("Couldn't update follow"); }
+}
+
+document.querySelectorAll(".chip").forEach((c) => (c.onclick = () => {
+  filter = c.dataset.f;
+  document.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-selected", x === c));
+  render();
+}));
+
+$("readall").onclick = () => {
+  const up = {};
+  items.forEach((n) => { if (!n.read) up[`notifications/${me}/${n.id}/read`] = true; });
+  update(ref(db), up).catch(() => toast("Couldn't mark as read"));
+};
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) return location.replace(LOGIN);
+  if (me) return;
+  me = user.uid;
+  try { myProfile = (await get(ref(db, "users/" + me))).val() || {}; } catch {}
+
+  onValue(ref(db, `following/${me}`), (s) => {
+    following = new Set(); s.forEach((c) => { following.add(c.key); });
+    render();
+  });
+  onValue(query(ref(db, `notifications/${me}`), orderByChild("createdAt"), limitToLast(60)), (s) => {
+    items = []; s.forEach((c) => { items.push({ id: c.key, ...c.val() }); });
+    items.reverse(); loaded = true; render();
+  }, () => emptyState("Couldn't load notifications", "Check your database rules and databaseURL."));
+});
+</script>
+</body>
+</html>

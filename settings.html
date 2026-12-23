@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Settings | VYBE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/jpeg" href="favicon.jpg">
+<style>
+:root{--bg:#fff;--surface:#f5f0ff;--line:#e2d9f5;--track:#cfc4ea;--text:#1a1233;--muted:#6d6585;--brand:#7a3cf0;--brand-dark:#5f26cf;--danger:#d63a3a;--radius:14px}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--text);font:400 1rem/1.5 "Figtree",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;text-align:inherit}
+a{color:inherit;text-decoration:none}
+ul{list-style:none;padding:0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+.page{max-width:480px;min-height:100dvh;margin:0 auto;padding-bottom:calc(2rem + env(safe-area-inset-bottom,0px))}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:.5rem;padding:calc(.8rem + env(safe-area-inset-top,0px)) 1rem .6rem}
+.bar h1{font:700 1.45rem/1.2 "Bricolage Grotesque",system-ui,sans-serif}
+.icon{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;margin-left:-.5rem}
+.icon:hover{background:var(--surface)}
+
+.me{display:flex;align-items:center;gap:.9rem;margin:.5rem 1rem 1.25rem;padding:1rem;background:var(--surface);border-radius:var(--radius)}
+.av{flex:none;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#a66bff,#5b1fd6);color:#fff;display:grid;place-items:center;font-weight:700;font-size:1.2rem;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.me div{min-width:0}
+.me b,.me small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me small{color:var(--muted)}
+
+h2{font-size:.85rem;font-weight:600;color:var(--muted);padding:0 1.25rem .4rem}
+.group{margin:0 1rem 1.5rem;border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.row{display:flex;align-items:center;gap:.8rem;width:100%;padding:.9rem 1rem;min-height:56px;border-top:1px solid var(--line)}
+.group>.row:first-child,.group>li:first-child .row{border-top:0}
+button.row:hover{background:var(--surface)}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.tx small{color:var(--muted)}
+.chev{flex:none;color:var(--muted)}
+.danger{color:var(--danger);font-weight:600}
+.val{color:var(--muted);font-size:.92rem;overflow-wrap:anywhere;text-align:right;max-width:55%}
+
+.sw{flex:none;width:48px;height:28px;border-radius:99px;background:var(--track);position:relative;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw[aria-checked=true]{background:var(--brand)}
+.sw[aria-checked=true]::after{transform:translateX(20px)}
+
+dialog{border:0;border-radius:22px 22px 0 0;padding:0;width:100%;max-width:480px;max-height:92dvh;margin:auto auto 0;background:#fff;color:var(--text)}
+dialog::backdrop{background:#0009}
+.dlg{display:flex;flex-direction:column;gap:1rem;padding:1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom,0px))}
+.dlg h3{font:700 1.3rem "Bricolage Grotesque",system-ui,sans-serif}
+.dlg p.note{color:var(--muted);font-size:.95rem}
+.field{display:flex;flex-direction:column;gap:.35rem}
+label{font-weight:600;font-size:.92rem}
+input,select,textarea{width:100%;height:52px;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:0 1rem;font-size:1rem}
+textarea{height:92px;padding:.8rem 1rem;resize:none}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 4px #7a3cf01f}
+.btn{height:52px;border-radius:var(--radius);font-weight:600;width:100%;text-align:center;background:var(--brand);color:#fff;display:grid;place-items:center}
+.btn:hover{background:var(--brand-dark)}
+.btn.alt{background:#fff;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.red{background:var(--danger)}
+.btn:disabled{opacity:.6;cursor:wait}
+.error{color:var(--danger);font-size:.92rem}
+.toast{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%);background:var(--text);color:#fff;padding:.7rem 1.1rem;border-radius:99px;font-weight:600;font-size:.9rem;max-width:90%;text-align:center;z-index:50}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="bar">
+    <a class="icon" href="home.html" aria-label="Back to home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h1>Settings</h1>
+  </header>
+
+  <div class="me"><div id="av" class="av"></div><div><b id="name">Loading...</b><small id="email"></small></div></div>
+
+  <h2>Account</h2>
+  <div class="group">
+    <button id="edit" class="row" type="button"><span class="tx"><b>Edit profile</b><small>Name, bio and location</small></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="pw" class="row" type="button"><span class="tx"><b>Change password</b></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div id="google-note" class="row" hidden><span class="tx"><b>Password</b><small>You sign in with Google, so there is no password to change.</small></span></div>
+    <div class="row"><span class="tx"><b>Phone</b></span><span id="phone" class="val">Not added</span></div>
+  </div>
+
+  <h2>Notifications</h2>
+  <div class="group">
+    <div class="row"><span class="tx"><b>Likes</b><small>When someone likes your video</small></span><button class="sw" role="switch" aria-checked="true" aria-label="Likes" data-key="notify_like"></button></div>
+    <div class="row"><span class="tx"><b>Comments</b><small>When someone comments on your video</small></span><button class="sw" role="switch" aria-checked="true" aria-label="Comments" data-key="notify_comment"></button></div>
+    <div class="row"><span class="tx"><b>New followers</b><small>When someone follows you</small></span><button class="sw" role="switch" aria-checked="true" aria-label="New followers" data-key="notify_follow"></button></div>
+  </div>
+
+  <h2>Support</h2>
+  <div class="group">
+    <a id="support" class="row" href="#"><span class="tx"><b>Contact support</b><small>Report a problem or ask for help</small></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+  </div>
+
+  <div class="group">
+    <button id="logout" class="row" type="button"><span class="tx"><b>Log out</b></span></button>
+    <button id="delete" class="row danger" type="button"><span class="tx"><b>Delete account</b></span></button>
+  </div>
+</div>
+
+<dialog id="d-edit"><form class="dlg" id="f-edit" novalidate>
+  <h3>Edit profile</h3>
+  <div class="field"><label for="e-name">Name</label><input id="e-name" type="text" maxlength="50" autocomplete="name"></div>
+  <div class="field"><label for="e-bio">Bio</label><textarea id="e-bio" maxlength="150" placeholder="Tell people about you"></textarea></div>
+  <div class="field"><label for="e-country">Country</label><select id="e-country"></select></div>
+  <div class="field"><label for="e-city">City or town</label><input id="e-city" type="text" maxlength="60" autocomplete="address-level2"></div>
+  <p class="error" role="alert" hidden></p>
+  <button class="btn" type="submit">Save changes</button>
+  <button class="btn alt" type="button" data-close>Cancel</button>
+</form></dialog>
+
+<dialog id="d-pw"><form class="dlg" id="f-pw" novalidate>
+  <h3>Change password</h3>
+  <div class="field"><label for="p-cur">Current password</label><input id="p-cur" type="password" autocomplete="current-password"></div>
+  <div class="field"><label for="p-new">New password</label><input id="p-new" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>
+  <div class="field"><label for="p-new2">Confirm new password</label><input id="p-new2" type="password" autocomplete="new-password"></div>
+  <p class="error" role="alert" hidden></p>
+  <button class="btn" type="submit">Update password</button>
+  <button class="btn alt" type="button" data-close>Cancel</button>
+</form></dialog>
+
+<dialog id="d-del"><form class="dlg" id="f-del" novalidate>
+  <h3>Delete your account?</h3>
+  <p class="note">This permanently deletes your profile and all your videos. It can't be undone.</p>
+  <div id="del-pw" class="field"><label for="x-pw">Enter your password to confirm</label><input id="x-pw" type="password" autocomplete="current-password"></div>
+  <p class="error" role="alert" hidden></p>
+  <button class="btn red" type="submit">Delete my account</button>
+  <button class="btn alt" type="button" data-close>Cancel</button>
+</form></dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut, updateProfile, updatePassword, deleteUser,
+  reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider, GoogleAuthProvider }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, get, update, query, orderByChild, equalTo }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+/* ====== FILL THIS IN ====== */
+const firebaseConfig = {
+    apiKey: "AIzaSyCbZaL2LcrI84mCsGhgj7KGLbzlbwNfgTg",
+    authDomain: "vibe-4a5d6.firebaseapp.com",
+    databaseURL:"https://vibe-4a5d6-default-rtdb.firebaseio.com",
+    projectId: "vibe-4a5d6",
+    storageBucket: "vibe-4a5d6.firebasestorage.app",
+    messagingSenderId: "499160976359",
+    appId: "1:499160976359:web:8f4edc29455f66c9dc4b42",
+    measurementId: "G-2KDV6V76L0"
+};
+const LOGIN = "login.html";
+const SUPPORT_EMAIL = "nnaemekacyril2022@gmail.com";
+/* ========================== */
+
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getDatabase(app);
+const $ = (id) => document.getElementById(id);
+const COUNTRIES = ["Nigeria","Ghana","Kenya","South Africa","Egypt","Ethiopia","Tanzania","Uganda","Rwanda","Senegal","Côte d'Ivoire","Cameroon","Morocco","Algeria","Tunisia","Zambia","Zimbabwe","Angola","DR Congo","Mozambique","Botswana","Namibia","Mali","Burkina Faso","Benin","Togo","Sierra Leone","Liberia","Somalia","Sudan","Other"];
+
+let me = null, profile = {}, hasPassword = false;
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2400);
+}
+function friendly(err) {
+  const m = {
+    "auth/invalid-credential": "That password is incorrect.",
+    "auth/wrong-password": "That password is incorrect.",
+    "auth/weak-password": "New password needs at least 8 characters.",
+    "auth/too-many-requests": "Too many attempts. Wait a few minutes and try again.",
+    "auth/network-request-failed": "No connection. Check your internet and try again.",
+    "auth/popup-closed-by-user": "Google confirmation was cancelled.",
+    "auth/popup-blocked": "Your browser blocked the Google pop-up. Allow pop-ups and try again.",
+    "auth/requires-recent-login": "For security, log out and back in, then try again."
+  };
+  return m[err.code] || "Something went wrong. Please try again.";
+}
+const setErr = (dlg, msg) => { const e = dlg.querySelector(".error"); e.textContent = msg || ""; e.hidden = !msg; };
+
+// Dialogs: close with Cancel or by tapping outside
+document.querySelectorAll("dialog").forEach((d) => {
+  d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+  d.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => d.close()));
+});
+
+/* ---------- Page header ---------- */
+function paintMe() {
+  const name = profile.name || me.displayName || (me.email || "").split("@")[0] || "You";
+  $("name").textContent = name;
+  $("email").textContent = me.email || "";
+  const av = $("av"), photo = profile.photoURL || me.photoURL;
+  if (photo) { const i = new Image(); i.alt = ""; i.src = photo; av.replaceChildren(i); }
+  else av.textContent = name[0].toUpperCase();
+  $("phone").textContent = profile.phone || "Not added";
+}
+
+/* ---------- Notification switches ---------- */
+document.querySelectorAll(".sw").forEach((sw) => {
+  sw.onclick = async () => {
+    const on = sw.getAttribute("aria-checked") !== "true";
+    sw.setAttribute("aria-checked", on);
+    try { await update(ref(db, `users/${me.uid}/settings`), { [sw.dataset.key]: on }); }
+    catch { sw.setAttribute("aria-checked", !on); toast("Couldn't save that setting"); }
+  };
+});
+
+/* ---------- Edit profile ---------- */
+$("e-country").innerHTML = `<option value="">Select your country</option>` + COUNTRIES.map((c) => `<option>${c}</option>`).join("");
+$("edit").onclick = () => {
+  $("e-name").value = profile.name || me.displayName || "";
+  $("e-bio").value = profile.bio || "";
+  $("e-country").value = profile.country || "";
+  $("e-city").value = profile.city || "";
+  setErr($("d-edit"));
+  $("d-edit").showModal();
+};
+$("f-edit").onsubmit = async (e) => {
+  e.preventDefault();
+  const d = $("d-edit"), btn = e.target.querySelector("[type=submit]");
+  const name = $("e-name").value.trim(), country = $("e-country").value;
+  if (!name) return setErr(d, "Enter your name.");
+  if (!country) return setErr(d, "Select your country.");
+  const data = { name, bio: $("e-bio").value.trim(), country, city: $("e-city").value.trim() };
+  btn.disabled = true; btn.textContent = "Saving...";
+  try {
+    await update(ref(db, "users/" + me.uid), data);
+    await updateProfile(me, { displayName: name }).catch(() => {});
+    Object.assign(profile, data); paintMe(); d.close(); toast("Profile updated");
+  } catch { setErr(d, "Couldn't save your profile. Try again."); }
+  btn.disabled = false; btn.textContent = "Save changes";
+};
+
+/* ---------- Change password ---------- */
+$("pw").onclick = () => { $("f-pw").reset(); setErr($("d-pw")); $("d-pw").showModal(); };
+$("f-pw").onsubmit = async (e) => {
+  e.preventDefault();
+  const d = $("d-pw"), btn = e.target.querySelector("[type=submit]");
+  const cur = $("p-cur").value, nw = $("p-new").value, nw2 = $("p-new2").value;
+  if (!cur) return setErr(d, "Enter your current password.");
+  if (nw.length < 8) return setErr(d, "New password needs at least 8 characters.");
+  if (nw !== nw2) return setErr(d, "The new passwords don't match.");
+  btn.disabled = true; btn.textContent = "Updating...";
+  try {
+    await reauthenticateWithCredential(me, EmailAuthProvider.credential(me.email, cur));
+    await updatePassword(me, nw);
+    d.close(); toast("Password updated");
+  } catch (err) { setErr(d, friendly(err)); }
+  btn.disabled = false; btn.textContent = "Update password";
+};
+
+/* ---------- Support, log out ---------- */
+$("support").href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("VYBE support")}`;
+$("logout").onclick = async () => { await signOut(auth); location.replace(LOGIN); };
+
+/* ---------- Delete account ---------- */
+$("delete").onclick = () => {
+  $("f-del").reset(); setErr($("d-del"));
+  $("del-pw").hidden = !hasPassword;
+  $("d-del").showModal();
+};
+$("f-del").onsubmit = async (e) => {
+  e.preventDefault();
+  const d = $("d-del"), btn = e.target.querySelector("[type=submit]"), uid = me.uid;
+  if (hasPassword && !$("x-pw").value) return setErr(d, "Enter your password to confirm.");
+  btn.disabled = true; btn.textContent = "Deleting...";
+  try {
+    // Confirm it's really them first, so the account can be deleted at the end
+    if (hasPassword) await reauthenticateWithCredential(me, EmailAuthProvider.credential(me.email, $("x-pw").value));
+    else await reauthenticateWithPopup(me, new GoogleAuthProvider());
+
+    // Remove their data from the database
+    const [posts, fol, chats, notes] = await Promise.all([
+      get(query(ref(db, "posts"), orderByChild("authorId"), equalTo(uid))),
+      get(ref(db, `following/${uid}`)),
+      get(ref(db, `userChats/${uid}`)),
+      get(ref(db, `notifications/${uid}`))
+    ]);
+    const up = { [`users/${uid}`]: null, [`following/${uid}`]: null };
+    posts.forEach((p) => { up[`posts/${p.key}`] = null; });
+    fol.forEach((f) => { up[`followers/${f.key}/${uid}`] = null; });
+    chats.forEach((c) => { up[`userChats/${uid}/${c.key}`] = null; });
+    notes.forEach((n) => { up[`notifications/${uid}/${n.key}`] = null; });
+    await update(ref(db), up);
+
+    await deleteUser(me);
+    location.replace(LOGIN);
+  } catch (err) {
+    setErr(d, friendly(err));
+    btn.disabled = false; btn.textContent = "Delete my account";
+  }
+};
+
+/* ---------- Session ---------- */
+onAuthStateChanged(auth, async (user) => {
+  if (!user) return location.replace(LOGIN);
+  if (me) return;
+  me = user;
+  hasPassword = user.providerData.some((p) => p.providerId === "password");
+  $("pw").hidden = !hasPassword;
+  $("google-note").hidden = hasPassword;
+  try { profile = (await get(ref(db, "users/" + user.uid))).val() || {}; } catch {}
+  paintMe();
+  const s = profile.settings || {};
+  document.querySelectorAll(".sw").forEach((sw) => sw.setAttribute("aria-checked", s[sw.dataset.key] !== false));
+});
+</script>
+</body>
+</html>

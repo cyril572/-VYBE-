@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Reset password | VYBE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/jpeg" href="favicon.jpg">
+<style>
+:root{
+  --bg:#ffffff; --surface:#f5f0ff; --line:#e2d9f5;
+  --text:#1a1233; --muted:#6d6585;
+  --brand:#7a3cf0; --brand-dark:#5f26cf;
+  --danger:#d63a3a; --radius:14px;
+}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--text);font:400 1rem/1.5 "Figtree",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--brand);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+[hidden]{display:none!important}
+
+.auth{max-width:420px;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;gap:1.5rem;
+  padding:calc(2rem + env(safe-area-inset-top,0px)) 1.25rem calc(2rem + env(safe-area-inset-bottom,0px))}
+
+.brand{display:flex;align-items:center;gap:.6rem}
+.brand svg{width:40px;height:32px}
+.brand span{font:800 1.9rem/1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.03em}
+
+.back{display:inline-flex;align-items:center;gap:.4rem;align-self:flex-start;color:var(--brand);font-weight:600;font-size:.95rem}
+
+h1{font:700 1.8rem/1.2 "Bricolage Grotesque",system-ui,sans-serif}
+.sub{color:var(--muted);margin-top:.35rem;overflow-wrap:anywhere}
+.sub strong{color:var(--text);font-weight:600}
+
+form{display:flex;flex-direction:column;gap:1.1rem}
+.field{display:flex;flex-direction:column;gap:.35rem}
+label{font-weight:600;font-size:.95rem}
+
+input{width:100%;height:52px;background:var(--surface);color:var(--text);
+  border:1.5px solid var(--line);border-radius:var(--radius);padding:0 1rem;font:inherit;font-size:1rem}
+input::placeholder{color:#a398c2}
+input:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 4px #7a3cf01f}
+
+.btn{height:52px;border-radius:var(--radius);font:600 1rem "Figtree",sans-serif;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;width:100%;text-decoration:none}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-primary{background:var(--brand);color:#fff;border:0;transition:background .15s ease,transform .1s ease}
+.btn-primary:hover:not(:disabled){background:var(--brand-dark);text-decoration:none}
+.btn-primary:active:not(:disabled){transform:scale(.98)}
+.btn-outline{background:#fff;color:var(--text);border:1.5px solid var(--line)}
+.btn-outline:hover:not(:disabled){background:var(--surface);text-decoration:none}
+
+.error{color:var(--danger);font-size:.92rem}
+
+.sent{display:flex;flex-direction:column;gap:1.5rem}
+.badge{width:72px;height:72px;border-radius:50%;background:var(--surface);display:grid;place-items:center;color:var(--brand)}
+.hint{color:var(--muted);font-size:.9rem}
+.actions{display:flex;flex-direction:column;gap:.75rem}
+.switch{text-align:center;color:var(--muted);margin-top:auto}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="auth">
+  <div class="brand">
+    <svg viewBox="0 0 100 80" aria-hidden="true">
+      <defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a66bff"/><stop offset="1" stop-color="#5b1fd6"/></linearGradient></defs>
+      <path d="M2 4h30l18 34L68 4h30L62 76H38z" fill="url(#vg)"/>
+    </svg>
+    <span>VYBE</span>
+  </div>
+
+  <!-- Step 1: enter email -->
+  <section id="step-form" class="sent">
+    <a class="back" href="login.html">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      Back to log in
+    </a>
+
+    <header>
+      <h1>Forgot your password?</h1>
+      <p class="sub">Enter the email you signed up with and we'll send you a link to reset it.</p>
+    </header>
+
+    <form id="reset-form" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+      </div>
+      <p id="error" class="error" role="alert" hidden></p>
+      <button id="submit" class="btn btn-primary" type="submit">Send reset link</button>
+    </form>
+  </section>
+
+  <!-- Step 2: check inbox -->
+  <section id="step-sent" class="sent" hidden>
+    <div class="badge" aria-hidden="true">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+    </div>
+
+    <header>
+      <h1>Check your inbox</h1>
+      <p class="sub">If an account exists for <strong id="sent-email"></strong>, a reset link is on its way. It may take a minute, and it can land in your spam folder.</p>
+    </header>
+
+    <div class="actions">
+      <a class="btn btn-primary" href="login.html">Back to log in</a>
+      <button id="resend" class="btn btn-outline" type="button" disabled>Resend link</button>
+      <button id="change" class="btn btn-outline" type="button" style="border:0;color:var(--brand)">Use a different email</button>
+    </div>
+    <p id="error2" class="error" role="alert" hidden></p>
+  </section>
+
+  <p class="switch">New to VYBE? <a href="signup.html">Create an account</a></p>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+/* ====== FILL THIS IN ====== */
+const firebaseConfig = {
+    apiKey: "AIzaSyCbZaL2LcrI84mCsGhgj7KGLbzlbwNfgTg",
+    authDomain: "vibe-4a5d6.firebaseapp.com",
+    databaseURL:"https://vibe-4a5d6-default-rtdb.firebaseio.com",
+    projectId: "vibe-4a5d6",
+    storageBucket: "vibe-4a5d6.firebasestorage.app",
+    messagingSenderId: "499160976359",
+    appId: "1:499160976359:web:8f4edc29455f66c9dc4b42",
+    measurementId: "G-2KDV6V76L0"
+};
+const RESEND_SECONDS = 30;
+/* ========================== */
+
+const auth = getAuth(initializeApp(firebaseConfig));
+
+const $ = (id) => document.getElementById(id);
+const stepForm = $("step-form"), stepSent = $("step-sent");
+const form = $("reset-form"), emailInput = $("email");
+const errorBox = $("error"), errorBox2 = $("error2");
+const submit = $("submit"), resend = $("resend");
+let timer = null;
+
+function friendlyError(err) {
+  const messages = {
+    "auth/invalid-email": "Enter a valid email address.",
+    "auth/network-request-failed": "No connection. Check your internet and try again.",
+    "auth/too-many-requests": "Too many attempts. Wait a few minutes and try again."
+  };
+  return messages[err.code] || "Something went wrong. Please try again.";
+}
+
+function startCooldown() {
+  clearInterval(timer);
+  let left = RESEND_SECONDS;
+  resend.disabled = true;
+  resend.textContent = `Resend link in ${left}s`;
+  timer = setInterval(() => {
+    left -= 1;
+    if (left <= 0) {
+      clearInterval(timer);
+      resend.disabled = false;
+      resend.textContent = "Resend link";
+    } else {
+      resend.textContent = `Resend link in ${left}s`;
+    }
+  }, 1000);
+}
+
+async function send(email) {
+  // Firebase shows the same result whether or not the account exists, so nobody can probe for emails
+  try {
+    await sendPasswordResetEmail(auth, email);
+  } catch (err) {
+    // An unknown email is not shown as an error, for the same reason
+    if (err.code !== "auth/user-not-found") throw err;
+  }
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  errorBox.hidden = true;
+  const email = emailInput.value.trim();
+  if (!email) {
+    errorBox.textContent = "Enter your email address.";
+    errorBox.hidden = false;
+    return;
+  }
+
+  submit.disabled = true;
+  submit.textContent = "Sending...";
+  try {
+    await send(email);
+    $("sent-email").textContent = email;
+    stepForm.hidden = true;
+    stepSent.hidden = false;
+    startCooldown();
+  } catch (err) {
+    errorBox.textContent = friendlyError(err);
+    errorBox.hidden = false;
+  } finally {
+    submit.disabled = false;
+    submit.textContent = "Send reset link";
+  }
+});
+
+resend.addEventListener("click", async () => {
+  errorBox2.hidden = true;
+  resend.disabled = true;
+  resend.textContent = "Sending...";
+  try {
+    await send(emailInput.value.trim());
+    startCooldown();
+  } catch (err) {
+    errorBox2.textContent = friendlyError(err);
+    errorBox2.hidden = false;
+    resend.disabled = false;
+    resend.textContent = "Resend link";
+  }
+});
+
+$("change").addEventListener("click", () => {
+  clearInterval(timer);
+  errorBox2.hidden = true;
+  stepSent.hidden = true;
+  stepForm.hidden = false;
+  emailInput.focus();
+});
+</script>
+</body>
+</html>
