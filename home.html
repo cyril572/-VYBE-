@@ -1,4 +1,4 @@
-DOCTYPE html>
+<DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -102,7 +102,7 @@ textarea{width:100%;height:84px;background:var(--ink);border:1.5px solid var(--l
       <button role="tab" data-tab="following" aria-selected="false">Following</button>
       <button role="tab" data-tab="nearby" aria-selected="false">Nearby</button>
     </div>
-    <button id="daily" class="bell" type="button" aria-label="VYBE Daily" style="right:3.4rem;font-size:1.25rem;line-height:1.2">🔥</button>
+    <button id="daily" class="bell" type="button" aria-label="VYBE Hub" style="right:3.4rem;font-size:1.25rem;line-height:1.2">🔥</button>
     <a id="bell" class="bell" href="notification.html" aria-label="Notifications">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 004 0"/></svg>
       <i id="bdot" hidden></i>
@@ -383,7 +383,7 @@ function openCreate(){
     x.onload=async()=>{if(x.status!==200)return fail();
       try{
         await set(push(R("posts")),{authorId:me.uid,authorName:myName(),authorPhoto:meDoc.photoURL||me.photoURL||"",country:meDoc.country||"",caption:$("textarea",body).value.trim(),videoURL:JSON.parse(x.responseText).secure_url,likeCount:0,commentCount:0,shareCount:0,createdAt:serverTimestamp()});
-        closeSheet();toast("Posted!");tab="foryou";document.querySelectorAll("[data-tab]").forEach(t=>t.setAttribute("aria-selected",t.dataset.tab==="foryou"));feed.scrollTop=0;applyTab();
+        closeSheet();toast("Posted!");award(10);tab="foryou";document.querySelectorAll("[data-tab]").forEach(t=>t.setAttribute("aria-selected",t.dataset.tab==="foryou"));feed.scrollTop=0;applyTab();
       }catch{fail()}};
     x.send(fd);
   };
@@ -450,6 +450,7 @@ function openDaily(){
         post.url=(await r.json()).secure_url;post.type=f===voice?"audio":f.type.split("/")[0];
       }
       await set(R(`daily/${today}/${uid}`),post);
+      award(10);
       runTransaction(R(`users/${uid}/streak`),s=>s?.last===today?s:{last:today,count:s?.last===yesterday?s.count+1:1}).catch(()=>{});
       toast("Posted!");
     }catch{toast("Couldn't post. Try again.")}
@@ -466,7 +467,163 @@ function openDaily(){
   ];
   unsub=()=>{offs.forEach(off=>off());if(rec?.state==="recording")rec.stop()};
 }
-$("#daily").onclick=openDaily;
+/* ---------- VYBE Hub ---------- */
+const DAY=()=>dayKey(Date.now()),PREV=()=>dayKey(Date.now()-864e5);
+const WEEK=()=>{const d=new Date(DAY());d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)};
+const award=n=>runTransaction(R(`points/${me.uid}`),p=>{p=p||{};const d=DAY(),w=WEEK();return{...p,name:myName(),total:(p.total||0)+n,dp:(p.day===d?p.dp||0:0)+n,day:d,wp:(p.wk===w?p.wp||0:0)+n,wk:w}}).catch(()=>{});
+
+// key:[title, hint, accepted file, is a poll]
+const SPACES={
+  thoughts:["💭 Daily Thoughts","What's on your mind?"],
+  confess:["🤫 Anonymous Confessions","Your name is not saved. Don't name people."],
+  qa:["❓ Questions & Answers","Ask a question"],
+  photos:["📸 Photography","Say something about your photo","image/*"],
+  voice:["🎙️ Voice Posts","Add a title","audio/*"],
+  wins:["🏆 Achievements & Milestones","What did you achieve?","image/*"],
+  memes:["😂 Funny Moments & Memes","Caption it","image/*,video/*"],
+  takes:["🌶️ Opinions & Hot Takes","Drop your hot take"],
+  stories:["📖 Personal Stories","Tell your story","image/*"],
+  music:["🎵 Music Sharing","Share only music you have the right to share","audio/*"],
+  talk:["🗣️ Community Discussions","Start a discussion"],
+  polls:["📊 Polls & Predictions","Ask or predict something",null,true],
+  trend:["📈 Trending Challenges","Start a challenge","image/*,video/*"],
+  together:["🤝 VYBE Together & Friend Challenges","Challenge a friend. Replies form a chain.","video/*"]
+};
+const EMOJI=["❤️","😂","🔥","😮"];
+
+async function cloud(f){
+  const fd=new FormData();fd.append("file",f);fd.append("upload_preset",UPLOAD_PRESET);fd.append("folder","vybe/hub");
+  const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`,{method:"POST",body:fd});
+  if(!r.ok)throw new Error("upload");
+  return (await r.json()).secure_url;
+}
+function media(p){
+  const m=document.createElement(p.type==="image"?"img":p.type==="audio"?"audio":"video");
+  m.src=p.url;m.style.cssText="width:100%;max-height:320px;border-radius:14px;margin:.5rem 0";
+  if(p.type==="image")m.alt="";else{m.controls=true;m.playsInline=true}
+  return m;
+}
+const tile=(label,fn)=>{const b=h(`<button class="btn alt" style="height:auto;min-height:56px;padding:.5rem;font-size:.85rem"></button>`);b.textContent=label;b.onclick=fn;return b};
+const grid=items=>{const g=h(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem"></div>`);g.append(...items);return g};
+
+function openSpace(key){
+  const [title,hint,accept,isPoll]=SPACES[key],anon=key==="confess";
+  const f=h(`<form style="display:flex;flex-direction:column;gap:.5rem"><textarea maxlength="500"></textarea><input class="search o1" placeholder="Option 1" maxlength="40" hidden><input class="search o2" placeholder="Option 2" maxlength="40" hidden><select class="search" hidden><option value="">Pick a friend (optional)</option></select><input type="file" hidden><button type="button" class="btn alt" hidden>Record voice</button><button class="btn">Post</button></form>`);
+  const list=h(`<div><p class="muted">Loading...</p></div>`),ta=$("textarea",f),file=$("input[type=file]",f),sel=$("select",f),mic=$("button[type=button]",f),send=$(".btn:not(.alt)",f);
+  ta.placeholder=hint;
+  if(accept){file.hidden=false;file.accept=accept}
+  if(isPoll)$(".o1",f).hidden=$(".o2",f).hidden=false;
+  let voice=null,rec=null,offs=[];
+  if(key==="voice"){mic.hidden=false;mic.onclick=async()=>{
+    if(rec?.state==="recording")return rec.stop();
+    try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];
+      if(!f.isConnected)return s.getTracks().forEach(t=>t.stop());
+      rec=new MediaRecorder(s);rec.ondataavailable=e=>parts.push(e.data);
+      rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());voice=new Blob(parts,{type:rec.mimeType});mic.textContent="Recorded ✓ Tap to redo"};
+      rec.start();mic.textContent="Stop recording";
+    }catch{toast("Allow microphone access")}
+  }}
+  if(key==="together"){sel.hidden=false;following.forEach(async id=>{const u=(await get(R("users/"+id))).val();if(u?.name)sel.add(new Option(u.name,id))})}
+
+  function card(id,p){
+    const a=h(`<article style="border-top:1px solid var(--line);padding:.9rem 0;overflow-wrap:anywhere"><b></b><p></p><div class="poll"></div><div class="rx" style="display:flex;gap:.8rem;flex-wrap:wrap;margin:.4rem 0"></div><div class="rp"></div></article>`);
+    $("b",a).textContent=p.name+(p.toName?" challenged "+p.toName:"");$("p",a).textContent=p.text||"";
+    if(p.url)$("p",a).after(media(p));
+    const rx=$(".rx",a),box=$(".rp",a);
+    offs.push(onValue(R(`hubReact/${id}`),s=>{
+      const v=s.val()||{};
+      rx.replaceChildren(...EMOJI.map(e=>{const n=Object.values(v).filter(x=>x===e).length,b=h(`<button></button>`);b.textContent=`${e} ${n}`;if(v[me.uid]===e)b.style.fontWeight=800;b.onclick=()=>set(R(`hubReact/${id}/${me.uid}`),v[me.uid]===e?null:e).catch(()=>toast("Couldn't react"));return b}),reply,report);
+    }));
+    const reply=h(`<button class="muted">Reply</button>`),report=h(`<button class="muted">Report</button>`);
+    report.onclick=()=>set(R(`hubReports/${id}/${me.uid}`),true).then(()=>{a.remove();toast("Reported")}).catch(()=>toast("Couldn't report"));
+    let opened=false;
+    reply.onclick=()=>{
+      if(opened)return;opened=true;
+      const rows=h(`<div></div>`),rf=h(`<form class="form"><input maxlength="200" placeholder="Reply..."><button>Send</button></form>`);
+      box.append(rows,rf);
+      offs.push(onValue(query(R(`hubReplies/${id}`),limitToLast(30)),s=>{const out=[];s.forEach(c=>{const r=c.val(),line=h(`<p><b></b> <span></span></p>`);$("b",line).textContent=r.name;$("span",line).textContent=r.text;out.push(line)});rows.replaceChildren(...out)}));
+      rf.onsubmit=e=>{e.preventDefault();const i=rf.firstElementChild,t=i.value.trim();if(!t)return;i.value="";
+        set(push(R(`hubReplies/${id}`)),{name:anon?"Anonymous":myName(),text:t,createdAt:serverTimestamp()}).then(()=>anon||award(2)).catch(()=>toast("Couldn't reply"))};
+    };
+    if(p.options){const pb=$(".poll",a);offs.push(onValue(R(`hubVotes/${id}`),s=>{
+      const v=s.val()||{},total=Object.keys(v).length;
+      pb.replaceChildren(...p.options.map((o,i)=>{const n=Object.values(v).filter(x=>x===i).length,b=h(`<button class="btn alt" style="margin-top:.4rem"></button>`);b.textContent=`${o} · ${total?Math.round(n/total*100):0}% (${n})`;if(v[me.uid]===i)b.style.background="var(--brand)";b.onclick=()=>set(R(`hubVotes/${id}/${me.uid}`),i).catch(()=>toast("Couldn't vote"));return b}));
+    }))}
+    return a;
+  }
+
+  async function load(){
+    offs.forEach(o=>o());offs=[];
+    try{
+      const s=await get(query(R(`hub/${key}`),limitToLast(20))),all=[];s.forEach(c=>{all.unshift([c.key,c.val()])});
+      const info=await Promise.all(all.map(async([id])=>[(await get(R(`hubReports/${id}`)).catch(()=>null))?.size||0,(await get(R(`hubReact/${id}`)).catch(()=>null))?.size||0]));
+      let rows=all.map(([id,p],i)=>({id,p,bad:info[i][0],hot:info[i][1]})).filter(x=>x.bad<3);
+      if(key==="trend")rows.sort((a,b)=>b.hot-a.hot);
+      list.replaceChildren(...(rows.length?rows.map(x=>card(x.id,x.p)):[h(`<p class="muted">Nothing yet. Be the first.</p>`)]));
+    }catch{list.textContent="Couldn't load. Check your database rules."}
+  }
+
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    if(rec?.state==="recording")return toast("Stop the recording first");
+    const text=ta.value.trim(),up=file.files[0]||voice,opts=[$(".o1",f).value.trim(),$(".o2",f).value.trim()];
+    if(!text&&!up)return toast("Write or add something first");
+    if(isPoll&&(!text||!opts[0]||!opts[1]))return toast("Add a question and two options");
+    if(up&&up.size>50*1048576)return toast("Keep files under 50MB");
+    send.disabled=true;
+    try{
+      const p={name:anon?"Anonymous":myName(),text,createdAt:serverTimestamp()},to=sel.value;
+      if(up){p.url=await cloud(up);p.type=up.type.split("/")[0]}
+      if(isPoll)p.options=opts;
+      if(to)p.toName=sel.selectedOptions[0].text;
+      const id=push(R(`hub/${key}`)).key;
+      await set(R(`hub/${key}/${id}`),p);
+      if(to)notify(to,id,{type:"comment",text:"challenged you on VYBE Together"});
+      if(!anon)award(10);
+      f.reset();voice=null;toast("Posted!");load();
+    }catch{toast("Couldn't post. Try again.")}
+    send.disabled=false;
+  };
+
+  openSheet(title,[tile("← Back to Hub",openHub),f,list]);
+  unsub=()=>{offs.forEach(o=>o());if(rec?.state==="recording")rec.stop()};
+  load();
+}
+
+async function checkIn(){
+  const d=DAY();let bonus=0;
+  const r=await runTransaction(R(`points/${me.uid}`),p=>{p=p||{};if(p.check===d)return p;const run=p.check===PREV()?(p.run||0)+1:1,w=WEEK();bonus=5+Math.min(run,7)*2;return{...p,name:myName(),check:d,run,total:(p.total||0)+bonus,dp:(p.day===d?p.dp||0:0)+bonus,day:d,wp:(p.wk===w?p.wp||0:0)+bonus,wk:w}}).catch(()=>null);
+  if(!r)return toast("Couldn't check in");
+  toast(bonus?`Daily reward: +${bonus} points`:"Already checked in today");openHub();
+}
+
+async function openRanks(){
+  openSheet("Leaderboards",h(`<p class="muted">Loading...</p>`));
+  let all=[];try{(await get(R("points"))).forEach(c=>{all.push(c.val())})}catch{return toast("Couldn't load leaderboard")}
+  const board=(title,list,k)=>{const d=h(`<div><h2 style="font-size:1.1rem"></h2></div>`);$("h2",d).textContent=title;
+    const top=list.sort((a,b)=>b[k]-a[k]).slice(0,10);
+    d.append(...(top.length?top.map((u,i)=>{const p=h(`<p></p>`);p.textContent=`${i+1}. ${u.name} · ${u[k]} points`;return p}):[h(`<p class="muted">No points yet.</p>`)]));return d};
+  openSheet("Leaderboards",[tile("← Back to Hub",openHub),board("⭐ Creator of the Day",all.filter(u=>u.day===DAY()),"dp"),board("🏁 Weekly Competition",all.filter(u=>u.wk===WEEK()),"wp"),board("👑 All-time",all.filter(u=>u.total),"total")]);
+}
+
+async function openHub(){
+  const top=h(`<div class="col"><h2>...</h2><p class="muted"></p></div>`);
+  const tiles=[
+    tile("✅ Daily Check-in & Reward",checkIn),
+    tile("🔥 VYBE Daily, Streak & Challenge",openDaily),
+    tile("🗳️ Voting & VYBE of the Day",openDaily),
+    tile("🏅 Leaderboards & Creator of the Day",openRanks),
+    tile("🎬 Short Videos",closeSheet),
+    tile("📍 VYBE Nearby",()=>{closeSheet();$('[data-tab="nearby"]').click()}),
+    ...Object.keys(SPACES).map(k=>tile(SPACES[k][0],()=>openSpace(k)))
+  ];
+  openSheet("VYBE Hub",[top,grid(tiles)]);
+  const p=(await get(R(`points/${me.uid}`)).catch(()=>null))?.val()||{},t=p.total||0,run=p.check===DAY()||p.check===PREV()?p.run:0;
+  $("h2",top).textContent=`⭐ ${t} VYBE Points`;
+  const badges=[[t>=10,"🌱 Starter"],[t>=100,"🚀 Rising"],[t>=500,"💎 Star"],[t>=2000,"👑 Legend"],[run>=7,"🔥 7-day VYBE"],[run>=30,"🏆 30-day VYBE"]].filter(b=>b[0]).map(b=>b[1]);
+  $("p",top).textContent=badges.join("  ")||"Earn 10 points to get your first badge";
+}
+$("#daily").onclick=openHub;
 
 /* ---------- Nav and session ---------- */
 $("#n-home").onclick=()=>{closeSheet();feed.scrollTo({top:0,behavior:"smooth"})};
