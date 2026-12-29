@@ -1,4 +1,4 @@
-<DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -23,7 +23,7 @@ svg{display:block}
 .app{max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--ink)}
 .stage{flex:1;position:relative;min-height:0}
 .topbar{position:absolute;inset:0 0 auto;z-index:5;display:flex;gap:.2rem;padding:calc(.7rem + env(safe-area-inset-top,0px)) .9rem 1.8rem;background:linear-gradient(#000b,transparent);pointer-events:none}
-.topbar button{pointer-events:auto;padding:.4rem .8rem;border-radius:99px;font-weight:600;font-size:.95rem;color:#ffffffb3}
+.topbar button{pointer-events:auto;padding:.4rem .55rem;border-radius:99px;font-weight:600;font-size:.85rem;color:#ffffffb3}
 .topbar [aria-selected=true]{color:#fff;background:var(--brand)}
 .bell{position:absolute;z-index:6;right:.9rem;top:calc(.75rem + env(safe-area-inset-top,0px));padding:.4rem;color:#fff}
 .bell i{position:absolute;top:0;right:0;min-width:16px;height:16px;border-radius:99px;background:#ff3b5c;font:700 .65rem "Figtree",sans-serif;font-style:normal;display:grid;place-items:center;padding:0 4px}
@@ -102,7 +102,8 @@ textarea{width:100%;height:84px;background:var(--ink);border:1.5px solid var(--l
       <button role="tab" data-tab="following" aria-selected="false">Following</button>
       <button role="tab" data-tab="nearby" aria-selected="false">Nearby</button>
     </div>
-    <button id="daily" class="bell" type="button" aria-label="VYBE Hub" style="right:3.4rem;font-size:1.25rem;line-height:1.2">🔥</button>
+    <button id="daily" class="bell" type="button" aria-haspopup="true" aria-expanded="false" style="right:3.2rem;font-weight:700;font-size:.85rem;padding:.4rem .2rem">Streak ▾</button>
+    <div id="drop" hidden style="position:absolute;z-index:7;right:.6rem;top:calc(3.4rem + env(safe-area-inset-top,0px));width:250px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.8rem;display:flex;flex-direction:column;gap:.5rem"></div>
     <a id="bell" class="bell" href="notification.html" aria-label="Notifications">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 004 0"/></svg>
       <i id="bdot" hidden></i>
@@ -416,7 +417,9 @@ function openDaily(){
       const on=!!votes[id]?.[uid],b=h(`<button class="btn alt" style="height:38px"></button>`);
       b.textContent=`${on?"Voted":"Vote"} (${count(id)})`;if(on)b.style.background="var(--brand)";b.disabled=id===uid;
       b.onclick=()=>set(R(`dailyVotes/${today}/${id}/${uid}`),on?null:true).catch(()=>toast("Couldn't save your vote"));
-      a.append(b);return a;
+      a.append(b);
+      if(id===uid){const x=h(`<button class="btn alt" style="height:38px;margin-top:.4rem">Delete</button>`);x.onclick=()=>confirm("Delete your streak post?")&&remove(R(`daily/${today}/${uid}`)).then(()=>toast("Deleted")).catch(()=>toast("Couldn't delete"));a.append(x)}
+      return a;
     }));
   };
 
@@ -450,8 +453,8 @@ function openDaily(){
         post.url=(await r.json()).secure_url;post.type=f===voice?"audio":f.type.split("/")[0];
       }
       await set(R(`daily/${today}/${uid}`),post);
-      award(10);
-      runTransaction(R(`users/${uid}/streak`),s=>s?.last===today?s:{last:today,count:s?.last===yesterday?s.count+1:1}).catch(()=>{});
+      let first=false;
+      runTransaction(R(`users/${uid}/streak`),s=>{first=s?.last!==today;return first?{last:today,count:s?.last===yesterday?s.count+1:1}:s}).then(()=>{if(first)award(10)}).catch(()=>{});
       toast("Posted!");
     }catch{toast("Couldn't post. Try again.")}
     send.disabled=false;send.textContent="Post my answer";
@@ -530,6 +533,7 @@ function openSpace(key){
     $("b",a).textContent=p.name+(p.toName?" challenged "+p.toName:"");$("p",a).textContent=p.text||"";
     if(p.url)$("p",a).after(media(p));
     const rx=$(".rx",a),box=$(".rp",a);
+    if(p.uid===me.uid){const x=h(`<button class="muted">Delete my post</button>`);x.onclick=()=>confirm("Delete this post?")&&remove(R(`hub/${key}/${id}`)).then(()=>{a.remove();award(-10);toast("Deleted")}).catch(()=>toast("Couldn't delete"));a.append(x)}
     offs.push(onValue(R(`hubReact/${id}`),s=>{
       const v=s.val()||{};
       rx.replaceChildren(...EMOJI.map(e=>{const n=Object.values(v).filter(x=>x===e).length,b=h(`<button></button>`);b.textContent=`${e} ${n}`;if(v[me.uid]===e)b.style.fontWeight=800;b.onclick=()=>set(R(`hubReact/${id}/${me.uid}`),v[me.uid]===e?null:e).catch(()=>toast("Couldn't react"));return b}),reply,report);
@@ -573,6 +577,7 @@ function openSpace(key){
     send.disabled=true;
     try{
       const p={name:anon?"Anonymous":myName(),text,createdAt:serverTimestamp()},to=sel.value;
+      if(!anon)p.uid=me.uid;
       if(up){p.url=await cloud(up);p.type=up.type.split("/")[0]}
       if(isPoll)p.options=opts;
       if(to)p.toName=sel.selectedOptions[0].text;
@@ -617,13 +622,24 @@ async function openHub(){
     tile("📍 VYBE Nearby",()=>{closeSheet();$('[data-tab="nearby"]').click()}),
     ...Object.keys(SPACES).map(k=>tile(SPACES[k][0],()=>openSpace(k)))
   ];
-  openSheet("VYBE Hub",[top,grid(tiles)]);
+  const g=h(`<div></div>`);openSheet("VYBE Hub",[top,g,grid(tiles)]);
   const p=(await get(R(`points/${me.uid}`)).catch(()=>null))?.val()||{},t=p.total||0,run=p.check===DAY()||p.check===PREV()?p.run:0;
-  $("h2",top).textContent=`⭐ ${t} VYBE Points`;
+  $("h2",top).textContent=`⭐ ${t} VYBE Points`;g.replaceChildren(goal(t));
   const badges=[[t>=10,"🌱 Starter"],[t>=100,"🚀 Rising"],[t>=500,"💎 Star"],[t>=2000,"👑 Legend"],[run>=7,"🔥 7-day VYBE"],[run>=30,"🏆 30-day VYBE"]].filter(b=>b[0]).map(b=>b[1]);
   $("p",top).textContent=badges.join("  ")||"Earn 10 points to get your first badge";
 }
-$("#daily").onclick=openHub;
+const drop=$("#drop");
+const goal=n=>{const d=h(`<div><b>Complete 100 points and get paid</b><progress max="100" style="width:100%;accent-color:var(--brand)"></progress><small class="muted"></small></div>`);$("progress",d).value=Math.min(n,100);$("small",d).textContent=n>=100?"100 points completed 🎉":`${n}/100 points`;return d};
+const shut=()=>{drop.hidden=true;$("#daily").setAttribute("aria-expanded","false")};
+$("#daily").onclick=async()=>{
+  if(!drop.hidden)return shut();
+  const item=(label,fn)=>tile(label,()=>{shut();fn()});
+  const show=n=>drop.replaceChildren(h(`<b>Let's see what we have today</b>`),h(`<small class="muted">${PROMPTS[new Date(DAY()).getUTCDay()]}</small>`),goal(n),item("Today's streak",openDaily),item("Daily check-in",checkIn),item("All features",openHub),item("Leaderboards",openRanks));
+  drop.hidden=false;$("#daily").setAttribute("aria-expanded","true");show(0);
+  const n=(await get(R(`points/${me.uid}/total`)).catch(()=>null))?.val()||0;
+  if(!drop.hidden)show(n);
+};
+document.addEventListener("click",e=>{if(!e.target.closest("#drop,#daily"))shut()});
 
 /* ---------- Nav and session ---------- */
 $("#n-home").onclick=()=>{closeSheet();feed.scrollTo({top:0,behavior:"smooth"})};
