@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 
 <html lang="en">
@@ -10,7 +12,7 @@
 
   <title>Nnaemeka Cyril Chukwuemeka | Founder of VYBE</title>
 
-  <meta name="description" content="Meet Nnaemeka Cyril Chukwuemeka, Nigerian developer and founder of VYBE, a social platform built to connect people and inspire meaningful digital experiences.">
+  <meta name="description" content="Meet Nnaemeka Cyril Chukwuemeka, Nigerian developer and founder of VYBE, a social platform built to bring people closer through meaningful digital experiences.">
 
   <meta name="author" content="Nnaemeka Cyril Chukwuemeka">
 
@@ -20,45 +22,11 @@
 
   <meta property="og:title" content="Nnaemeka Cyril Chukwuemeka | Founder of VYBE">
 
-  <meta property="og:description" content="Discover the founder, journey and vision behind VYBE.">
+  <meta property="og:description" content="The person and vision behind VYBE.">
 
   <meta property="og:url" content="https://vybecom.vercel.app/founder.html">
 
   <meta property="og:type" content="profile">
-
-  <script type="application/ld+json">
-
-  {
-
-    "@context": "https://schema.org",
-
-    "@type": "Person",
-
-    "name": "Nnaemeka Cyril Chukwuemeka",
-
-    "jobTitle": "Founder of VYBE",
-
-    "nationality": {
-
-      "@type": "Country",
-
-      "name": "Nigeria"
-
-    },
-
-    "url": "https://vybecom.vercel.app/founder.html",
-
-    "sameAs": [
-
-      "https://my-first-portfolio-gpi5.vercel.app/",
-
-      "https://vybecom.vercel.app"
-
-    ]
-
-  }
-
-  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -70,19 +38,21 @@
 
     :root {
 
-      --blue: #2864ff;
+      --bg: #07152f;
 
-      --light-blue: #77aaff;
+      --bg2: #0b2043;
 
-      --navy: #07152f;
+      --blue: #397bff;
 
-      --navy-light: #0d2148;
+      --light: #82adff;
 
       --white: #ffffff;
 
-      --muted: #a8b9d8;
+      --muted: #a8b8d1;
 
-      --line: rgba(255,255,255,.10);
+      --line: rgba(255,255,255,.11);
+
+      --card: rgba(255,255,255,.055);
 
     }
 
@@ -104,11 +74,13 @@
 
     body {
 
-      background: var(--navy);
+      background: var(--bg);
 
       color: var(--white);
 
       font-family: 'DM Sans', sans-serif;
+
+      line-height: 1.7;
 
       overflow-x: hidden;
 
@@ -130,17 +102,15 @@
 
     }
 
-    /* NAVIGATION */
-
-    nav {
+    .navbar {
 
       height: 82px;
 
       display: flex;
 
-      align-items: center;
-
       justify-content: space-between;
+
+      align-items: center;
 
       border-bottom: 1px solid var(--line);
 
@@ -150,17 +120,17 @@
 
       font-family: 'Space Grotesk', sans-serif;
 
-      font-size: 30px;
+      font-size: 27px;
 
       font-weight: 800;
 
-      letter-spacing: -2px;
+      letter-spacing: -1.5px;
 
     }
 
     .logo span {
 
-      color: var(--light-blue);
+      color: var(--blue);
 
     }
 
@@ -188,21 +158,17 @@
 
       background: var(--blue);
 
-      color: white !important;
-
-      padding: 12px 20px;
+      padding: 11px 20px;
 
       border-radius: 30px;
 
-      font-weight: 700;
+      color: white !important;
 
     }
 
-    /* HERO */
-
     .hero {
 
-      min-height: 700px;
+      min-height: 690px;
 
       display: grid;
 
@@ -212,85 +178,87 @@
 
       gap: 65px;
 
-      padding: 85px 0;
+      padding-top: 65px;
 
-      position: relative;
-
-    }
-
-    .hero::before {
-
-      content: "";
-
-      position: absolute;
-
-      width: 480px;
-
-      height: 480px;
-
-      background: #1558ff;
-
-      filter: blur(180px);
-
-      opacity: .20;
-
-      right: 3%;
-
-      top: 8%;
-
-      z-index: -1;
+      padding-bottom: 80px;
 
     }
 
-    .eyebrow,
+    .eyebrow {
 
-    .section-label {
+      display: inline-flex;
 
-      color: var(--light-blue);
+      align-items: center;
 
-      text-transform: uppercase;
+      gap: 9px;
 
-      letter-spacing: 3px;
+      color: var(--light);
+
+      background: rgba(57,123,255,.12);
+
+      border: 1px solid rgba(57,123,255,.25);
+
+      border-radius: 30px;
+
+      padding: 8px 15px;
 
       font-size: 12px;
 
-      font-weight: 800;
+      font-weight: 700;
 
-      margin-bottom: 22px;
+      letter-spacing: 1px;
+
+      text-transform: uppercase;
+
+    }
+
+    .eyebrow::before {
+
+      content: "";
+
+      width: 7px;
+
+      height: 7px;
+
+      background: #55a1ff;
+
+      border-radius: 50%;
+
+    }
+
+    h1, h2, h3 {
+
+      font-family: 'Space Grotesk', sans-serif;
+
+      line-height: 1.15;
 
     }
 
     h1 {
 
-      font-family: 'Space Grotesk', sans-serif;
-
       font-size: clamp(43px, 6vw, 76px);
 
-      line-height: 1.04;
+      letter-spacing: -3.5px;
 
-      letter-spacing: -4px;
-
-      margin-bottom: 25px;
+      margin: 26px 0;
 
     }
 
     h1 span {
 
-      color: var(--light-blue);
+      color: var(--light);
 
     }
 
-    .hero-description {
-
-      max-width: 550px;
+    .hero-text {
 
       color: var(--muted);
 
       font-size: 17px;
 
-      line-height: 1.9;
+      max-width: 570px;
 
-      margin-bottom: 35px;
+      margin-bottom: 30px;
 
     }
 
@@ -300,7 +268,7 @@
 
       flex-wrap: wrap;
 
-      gap: 14px;
+      gap: 13px;
 
     }
 
@@ -312,21 +280,15 @@
 
       justify-content: center;
 
-      padding: 15px 23px;
+      padding: 14px 23px;
 
-      border-radius: 30px;
+      border-radius: 12px;
 
       font-size: 14px;
 
-      font-weight: 800;
+      font-weight: 700;
 
-      transition: .3s;
-
-    }
-
-    .btn:hover {
-
-      transform: translateY(-4px);
+      transition: .25s;
 
     }
 
@@ -336,11 +298,11 @@
 
       color: white;
 
-      box-shadow: 0 10px 30px rgba(40,100,255,.22);
+      box-shadow: 0 10px 35px rgba(57,123,255,.22);
 
     }
 
-    .btn-outline {
+    .btn-secondary {
 
       border: 1px solid var(--line);
 
@@ -348,129 +310,97 @@
 
     }
 
-    /* FOUNDER PHOTO */
+    .btn:hover {
 
-    .portrait-area {
+      transform: translateY(-3px);
 
-      display: flex;
+    }
 
-      justify-content: center;
+    .portrait-wrap {
 
       position: relative;
 
-    }
-
-    .portrait-frame {
-
-      width: min(100%, 395px);
-
-      aspect-ratio: 4 / 5;
-
-      padding: 8px;
-
-      border-radius: 30px;
-
-      background: linear-gradient(145deg, #9bc5ff, #2864ff, #10275c);
-
-      box-shadow: 0 30px 90px rgba(0,80,255,.25);
-
-      transform: rotate(2deg);
-
-    }
-
-    .portrait-inner {
-
-      height: 100%;
+      max-width: 430px;
 
       width: 100%;
 
-      overflow: hidden;
-
-      border-radius: 23px;
-
-      background: linear-gradient(145deg, #173665, #081329);
-
-      position: relative;
+      margin: auto;
 
     }
 
-    .portrait-inner img {
-
-      display: block;
-
-      width: 100%;
-
-      height: 100%;
-
-      object-fit: cover;
-
-      object-position: center 25%;
-
-    }
-
-    .photo-placeholder {
-
-      height: 100%;
-
-      display: flex;
-
-      flex-direction: column;
-
-      align-items: center;
-
-      justify-content: center;
-
-      padding: 25px;
-
-      text-align: center;
-
-      color: #c7d8f7;
-
-    }
-
-    .photo-placeholder strong {
-
-      font-family: 'Space Grotesk', sans-serif;
-
-      font-size: 85px;
-
-      color: white;
-
-    }
-
-    .photo-placeholder p {
-
-      font-size: 13px;
-
-      line-height: 1.8;
-
-    }
-
-    .portrait-tag {
+    .portrait-glow {
 
       position: absolute;
 
-      bottom: 25px;
+      inset: 10%;
 
-      left: -35px;
+      background: var(--blue);
 
-      padding: 15px 21px;
+      filter: blur(100px);
 
-      border-radius: 15px;
-
-      background: white;
-
-      color: #10224a;
-
-      font-size: 13px;
-
-      font-weight: 800;
-
-      box-shadow: 0 15px 40px rgba(0,0,0,.2);
+      opacity: .32;
 
     }
 
-    /* GENERAL SECTIONS */
+    .portrait {
+
+      position: relative;
+
+      width: 100%;
+
+      aspect-ratio: 4 / 5;
+
+      object-fit: cover;
+
+      object-position: center top;
+
+      border-radius: 28px;
+
+      border: 1px solid rgba(255,255,255,.2);
+
+      box-shadow: 0 30px 80px rgba(0,0,0,.35);
+
+      background: var(--bg2);
+
+    }
+
+    .portrait-caption {
+
+      position: absolute;
+
+      bottom: 20px;
+
+      left: 20px;
+
+      right: 20px;
+
+      padding: 17px;
+
+      border: 1px solid rgba(255,255,255,.15);
+
+      border-radius: 15px;
+
+      background: rgba(7,21,47,.83);
+
+      backdrop-filter: blur(15px);
+
+    }
+
+    .portrait-caption strong {
+
+      display: block;
+
+      font-family: 'Space Grotesk', sans-serif;
+
+      font-size: 18px;
+
+    }
+
+    .portrait-caption small {
+
+      color: var(--light);
+
+    }
 
     section {
 
@@ -480,31 +410,41 @@
 
     }
 
+    .section-label {
+
+      color: var(--light);
+
+      text-transform: uppercase;
+
+      letter-spacing: 2px;
+
+      font-size: 12px;
+
+      font-weight: 800;
+
+      margin-bottom: 15px;
+
+    }
+
     .section-title {
 
-      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(32px, 4vw, 48px);
 
-      font-size: clamp(32px, 5vw, 49px);
+      letter-spacing: -1.8px;
 
-      letter-spacing: -2px;
-
-      margin-bottom: 22px;
+      margin-bottom: 25px;
 
     }
 
     .section-description {
 
-      max-width: 760px;
-
       color: var(--muted);
 
-      line-height: 1.9;
+      max-width: 750px;
 
       font-size: 16px;
 
     }
-
-    /* ABOUT */
 
     .about-grid {
 
@@ -512,73 +452,103 @@
 
       grid-template-columns: 1fr 1fr;
 
-      gap: 55px;
+      gap: 65px;
 
       align-items: start;
 
     }
 
-    .about-card {
-
-      padding: 32px;
-
-      border: 1px solid var(--line);
-
-      background: rgba(255,255,255,.035);
-
-      border-radius: 22px;
-
-    }
-
-    .about-card h3 {
-
-      font-family: 'Space Grotesk', sans-serif;
-
-      font-size: 23px;
-
-      margin-bottom: 15px;
-
-    }
-
-    .about-card p {
+    .about-copy p {
 
       color: var(--muted);
 
-      line-height: 1.9;
-
-      font-size: 14px;
+      margin-bottom: 19px;
 
     }
 
-    /* JOURNEY */
+    .info-card {
 
-    .journey {
+      padding: 30px;
 
-      display: grid;
-
-      grid-template-columns: repeat(3, 1fr);
-
-      gap: 18px;
-
-      margin-top: 40px;
-
-    }
-
-    .journey-card {
-
-      background: var(--navy-light);
+      background: var(--card);
 
       border: 1px solid var(--line);
 
       border-radius: 20px;
 
-      padding: 28px;
+    }
+
+    .info-card h3 {
+
+      font-size: 22px;
+
+      margin-bottom: 20px;
 
     }
 
-    .journey-card .number {
+    .info-row {
 
-      color: var(--light-blue);
+      display: flex;
+
+      justify-content: space-between;
+
+      gap: 15px;
+
+      padding: 14px 0;
+
+      border-bottom: 1px solid var(--line);
+
+      font-size: 14px;
+
+    }
+
+    .info-row:last-child {
+
+      border-bottom: 0;
+
+    }
+
+    .info-row span:first-child {
+
+      color: var(--muted);
+
+    }
+
+    .info-row span:last-child {
+
+      text-align: right;
+
+      font-weight: 600;
+
+    }
+
+    .journey-grid {
+
+      display: grid;
+
+      grid-template-columns: repeat(3, 1fr);
+
+      gap: 20px;
+
+      margin-top: 45px;
+
+    }
+
+    .journey-card {
+
+      padding: 28px;
+
+      border: 1px solid var(--line);
+
+      background: var(--card);
+
+      border-radius: 19px;
+
+    }
+
+    .journey-number {
+
+      color: var(--light);
 
       font-size: 13px;
 
@@ -590,9 +560,9 @@
 
     .journey-card h3 {
 
-      font-size: 19px;
+      font-size: 21px;
 
-      margin-bottom: 12px;
+      margin-bottom: 13px;
 
     }
 
@@ -602,11 +572,7 @@
 
       font-size: 14px;
 
-      line-height: 1.8;
-
     }
-
-    /* SKILLS */
 
     .skills {
 
@@ -616,39 +582,35 @@
 
       gap: 12px;
 
-      margin-top: 30px;
+      margin-top: 35px;
 
     }
 
     .skill {
 
-      border: 1px solid rgba(100,155,255,.25);
+      padding: 12px 19px;
 
-      background: rgba(40,100,255,.10);
+      background: var(--card);
 
-      color: #c7dcff;
+      border: 1px solid var(--line);
 
-      border-radius: 30px;
+      border-radius: 10px;
 
-      padding: 12px 18px;
+      color: #dbe7ff;
 
-      font-size: 13px;
-
-      font-weight: 700;
+      font-size: 14px;
 
     }
 
-    /* VYBE FEATURE */
-
     .vybe-section {
 
-      background: linear-gradient(135deg, #103b9c, #07142f 78%);
+      background: linear-gradient(135deg, #0b2043, #102d5b);
 
-      border: 1px solid rgba(130,175,255,.22);
+      border: 1px solid rgba(255,255,255,.08);
 
-      border-radius: 28px;
+      border-radius: 30px;
 
-      padding: 55px;
+      padding: 65px;
 
       position: relative;
 
@@ -664,73 +626,31 @@
 
       right: 30px;
 
-      bottom: -120px;
+      bottom: -150px;
 
-      font-size: 350px;
+      font-family: 'Space Grotesk', sans-serif;
+
+      font-size: 390px;
 
       font-weight: 800;
 
-      color: rgba(255,255,255,.035);
+      color: rgba(255,255,255,.025);
 
-      font-family: 'Space Grotesk', sans-serif;
-
-    }
-
-    .vybe-section h2 {
-
-      font-family: 'Space Grotesk', sans-serif;
-
-      font-size: clamp(38px, 6vw, 65px);
-
-      margin-bottom: 20px;
-
-      position: relative;
-
-      z-index: 1;
+      pointer-events: none;
 
     }
 
     .vybe-section p {
 
-      max-width: 700px;
+      color: var(--muted);
 
-      color: #d0dcf5;
+      max-width: 680px;
 
-      line-height: 1.9;
-
-      margin-bottom: 25px;
-
-      position: relative;
-
-      z-index: 1;
+      margin: 20px 0 28px;
 
     }
 
-    .vybe-section a {
-
-      display: inline-block;
-
-      background: white;
-
-      color: #14377d;
-
-      padding: 14px 22px;
-
-      border-radius: 30px;
-
-      font-weight: 800;
-
-      font-size: 13px;
-
-      position: relative;
-
-      z-index: 1;
-
-    }
-
-    /* PROJECTS */
-
-    .projects {
+    .project-grid {
 
       display: grid;
 
@@ -738,37 +658,37 @@
 
       gap: 18px;
 
-      margin-top: 35px;
+      margin-top: 40px;
 
     }
 
     .project {
 
-      border: 1px solid var(--line);
-
-      background: rgba(255,255,255,.035);
-
-      border-radius: 20px;
-
       padding: 27px;
 
-      transition: .3s;
+      background: var(--card);
+
+      border: 1px solid var(--line);
+
+      border-radius: 18px;
+
+      transition: .25s;
 
     }
 
     .project:hover {
 
-      transform: translateY(-5px);
+      border-color: var(--blue);
 
-      border-color: rgba(100,155,255,.5);
+      transform: translateY(-4px);
 
     }
 
     .project h3 {
 
-      margin-bottom: 10px;
+      font-size: 20px;
 
-      font-size: 18px;
+      margin-bottom: 10px;
 
     }
 
@@ -778,137 +698,75 @@
 
       font-size: 14px;
 
-      line-height: 1.8;
-
-      margin-bottom: 18px;
+      margin-bottom: 17px;
 
     }
 
     .project a {
 
-      color: var(--light-blue);
+      color: var(--light);
 
       font-size: 13px;
 
-      font-weight: 800;
+      font-weight: 700;
 
     }
 
-    /* CONTACT */
-
-    .contact {
+    .contact-box {
 
       text-align: center;
 
-      padding-bottom: 110px;
+      padding: 65px 25px;
+
+      background: var(--card);
+
+      border: 1px solid var(--line);
+
+      border-radius: 25px;
 
     }
 
-    .contact .section-description {
+    .contact-box .section-description {
 
-      margin: 0 auto 30px;
-
-    }
-
-    .contact .actions {
-
-      justify-content: center;
+      margin: 0 auto 28px;
 
     }
 
     footer {
 
-      border-top: 1px solid var(--line);
+      padding: 35px 0;
 
-      padding: 30px 0;
+      border-top: 1px solid var(--line);
 
       color: var(--muted);
 
       font-size: 13px;
 
-      text-align: center;
+    }
+
+    .footer-inner {
+
+      display: flex;
+
+      justify-content: space-between;
+
+      align-items: center;
+
+      gap: 20px;
 
     }
 
-    /* ANIMATION */
+    .footer-inner a {
 
-    .fade {
-
-      opacity: 0;
-
-      transform: translateY(25px);
-
-      transition: .8s ease;
+      color: var(--light);
 
     }
 
-    .fade.visible {
-
-      opacity: 1;
-
-      transform: translateY(0);
-
-    }
-
-    /* RESPONSIVE */
-
-    @media(max-width: 850px) {
-
-      .hero {
-
-        grid-template-columns: 1fr;
-
-        padding: 65px 0;
-
-        gap: 55px;
-
-      }
-
-      .portrait-area {
-
-        grid-row: 1;
-
-      }
-
-      .hero-copy {
-
-        grid-row: 2;
-
-      }
-
-      .about-grid {
-
-        grid-template-columns: 1fr;
-
-      }
-
-      .journey {
-
-        grid-template-columns: 1fr;
-
-      }
+    @media(max-width: 800px) {
 
       .nav-links {
 
-        gap: 15px;
-
-        font-size: 12px;
-
-      }
-
-    }
-
-    @media(max-width: 600px) {
-
-      nav {
-
-        height: 70px;
-
-      }
-
-      .logo {
-
-        font-size: 25px;
+        gap: 14px;
 
       }
 
@@ -918,15 +776,87 @@
 
       }
 
-      h1 {
+      .hero {
 
-        letter-spacing: -2.5px;
+        grid-template-columns: 1fr;
+
+        gap: 50px;
+
+        padding-top: 65px;
 
       }
 
-      .hero-description {
+      .hero-content {
 
-        font-size: 15px;
+        text-align: center;
+
+      }
+
+      .hero-text {
+
+        margin-left: auto;
+
+        margin-right: auto;
+
+      }
+
+      .actions {
+
+        justify-content: center;
+
+      }
+
+      .portrait-wrap {
+
+        max-width: 370px;
+
+      }
+
+      .about-grid {
+
+        grid-template-columns: 1fr;
+
+        gap: 35px;
+
+      }
+
+      .journey-grid {
+
+        grid-template-columns: 1fr;
+
+      }
+
+      .vybe-section {
+
+        padding: 35px 25px;
+
+      }
+
+    }
+
+    @media(max-width: 550px) {
+
+      .navbar {
+
+        height: 70px;
+
+      }
+
+      .logo {
+
+        font-size: 24px;
+
+      }
+
+      .hero {
+
+        min-height: auto;
+
+      }
+
+      h1 {
+
+        letter-spacing: -2px;
 
       }
 
@@ -936,27 +866,17 @@
 
       }
 
-      .projects {
+      .project-grid {
 
         grid-template-columns: 1fr;
 
       }
 
-      .vybe-section {
+      .footer-inner {
 
-        padding: 32px 24px;
+        flex-direction: column;
 
-      }
-
-      .portrait-frame {
-
-        width: min(85%, 330px);
-
-      }
-
-      .portrait-tag {
-
-        left: -12px;
+        text-align: center;
 
       }
 
@@ -964,13 +884,47 @@
 
   </style>
 
+  <script type="application/ld+json">
+
+  {
+
+    "@context": "https://schema.org",
+
+    "@type": "Person",
+
+    "name": "Nnaemeka Cyril Chukwuemeka",
+
+    "jobTitle": "Developer and Founder of VYBE",
+
+    "address": {
+
+      "@type": "PostalAddress",
+
+      "addressRegion": "Anambra State",
+
+      "addressCountry": "NG"
+
+    },
+
+    "url": "https://vybecom.vercel.app/founder.html",
+
+    "sameAs": [
+
+      "https://my-first-portfolio-gpi5.vercel.app/"
+
+    ]
+
+  }
+
+  </script>
+
 </head>
 
 <body>
 
-  <div class="container">
+  <header class="container">
 
-    <nav>
+    <nav class="navbar">
 
       <a href="https://vybecom.vercel.app" class="logo">VYBE<span>.</span></a>
 
@@ -988,47 +942,53 @@
 
     </nav>
 
-    <main>
+  </header>
 
-      <!-- HERO -->
+  <main>
 
-      <div class="hero">
+    <div class="container">
 
-        <div class="hero-copy fade">
+      <section class="hero" style="border:0;padding-top:65px">
+
+        <div class="hero-content">
 
           <div class="eyebrow">The mind behind VYBE</div>
 
           <h1>
 
-            Nnaemeka Cyril
+            Meet<br>
 
-            <span>Chukwuemeka.</span>
+            Nnaemeka <span>Cyril.</span>
 
           </h1>
 
-          <p class="hero-description">
+          <p class="hero-text">
 
-            Developer, builder, and founder of VYBE.
+            I'm Nnaemeka Cyril Chukwuemeka, a Nigerian developer,
 
-            I am passionate about technology, digital experiences,
+            technology enthusiast and the founder of VYBE.
 
-            and creating products that bring people closer together.
+            I believe great technology should bring people closer,
+
+            create opportunities and make everyday digital experiences
+
+            more meaningful.
 
           </p>
 
           <div class="actions">
 
-            <a href="#about" class="btn btn-primary">Discover my story</a>
+            <a href="https://vybecom.vercel.app" class="btn btn-primary">
+
+              Discover VYBE ↗
+
+            </a>
 
             <a href="https://my-first-portfolio-gpi5.vercel.app/"
 
-               target="_blank"
+               target="_blank" rel="noopener" class="btn btn-secondary">
 
-               rel="noopener noreferrer"
-
-               class="btn btn-outline">
-
-              View My Portfolio ↗
+              View My Portfolio
 
             </a>
 
@@ -1036,45 +996,129 @@
 
         </div>
 
-        <div class="portrait-area fade">
+        <div class="portrait-wrap">
 
-          <div class="portrait-frame">
+          <div class="portrait-glow"></div>
 
-            <div class="portrait-inner">
+          <img
 
-              <img
+            class="portrait"
 
-                src="assets/nnaemeka-founder.jpg"
+            src="nnaemeka-founder.jpg..PNG"
 
-                alt="Nnaemeka Cyril Chukwuemeka, founder of VYBE"
+            alt="Nnaemeka Cyril Chukwuemeka, founder of VYBE"
 
-                onerror="this.style.display='none'; document.getElementById('photoFallback').style.display='flex';"
+            onerror="this.style.opacity='0.15';this.alt='Founder photograph could not be loaded. Check the uploaded image filename.'"
 
-              >
+          >
 
-              <div id="photoFallback" class="photo-placeholder" style="display:none">
+          <div class="portrait-caption">
 
-                <strong>NC</strong>
+            <strong>Nnaemeka Cyril Chukwuemeka</strong>
 
-                <p>
-
-                  Founder portrait<br>
-
-                  Upload your photo to assets/nnaemeka-founder.jpg
-
-                </p>
-
-              </div>
-
-            </div>
+            <small>Founder & Creator of VYBE</small>
 
           </div>
 
-          <div class="portrait-tag">
+        </div>
 
-            Founder & Builder<br>
+      </section>
 
-            <span style="color:#2864ff">VYBE · Nigeria</span>
+    </div>
+
+    <section id="about">
+
+      <div class="container about-grid">
+
+        <div class="about-copy">
+
+          <div class="section-label">01 / About the founder</div>
+
+          <h2 class="section-title">A builder with a vision.</h2>
+
+          <p>
+
+            I am from Anambra State, Nigeria. My interest in technology
+
+            grew into a passion for building digital products and
+
+            solving problems through software.
+
+          </p>
+
+          <p>
+
+            I started my coding journey in 2023 and have continued
+
+            developing my skills through learning, experimentation
+
+            and personal projects.
+
+          </p>
+
+          <p>
+
+            My focus is on creating useful, thoughtful and accessible
+
+            digital experiences. I am particularly interested in
+
+            web development, product design and the possibilities
+
+            technology creates for people across Africa and beyond.
+
+          </p>
+
+        </div>
+
+        <div class="info-card">
+
+          <h3>Founder profile</h3>
+
+          <div class="info-row">
+
+            <span>Full name</span>
+
+            <span>Nnaemeka Cyril Chukwuemeka</span>
+
+          </div>
+
+          <div class="info-row">
+
+            <span>Origin</span>
+
+            <span>Anambra State, Nigeria</span>
+
+          </div>
+
+          <div class="info-row">
+
+            <span>Profession</span>
+
+            <span>Developer</span>
+
+          </div>
+
+          <div class="info-row">
+
+            <span>Started coding</span>
+
+            <span>2023</span>
+
+          </div>
+
+          <div class="info-row">
+
+            <span>Academy</span>
+
+            <span>Circo Digital Academy</span>
+
+          </div>
+
+          <div class="info-row">
+
+            <span>Current focus</span>
+
+            <span>Building VYBE</span>
 
           </div>
 
@@ -1082,143 +1126,69 @@
 
       </div>
 
-      <!-- ABOUT -->
+    </section>
 
-      <section id="about">
+    <section id="journey">
 
-        <div class="about-grid">
+      <div class="container">
 
-          <div class="fade">
+        <div class="section-label">02 / The journey</div>
 
-            <div class="section-label">01 / About me</div>
+        <h2 class="section-title">Learning. Building. Growing.</h2>
 
-            <h2 class="section-title">
+        <p class="section-description">
 
-              Building ideas into reality.
+          Every product begins with curiosity, learning and the
 
-            </h2>
+          willingness to keep improving.
 
-            <p class="section-description">
+        </p>
 
-              My name is Nnaemeka Cyril Chukwuemeka.
+        <div class="journey-grid">
 
-              I am from Anambra State, Nigeria, and I am a developer
+          <div class="journey-card">
 
-              interested in building useful digital products.
+            <div class="journey-number">01 — THE BEGINNING</div>
 
-              <br><br>
-
-              My journey into programming began in 2023.
-
-              Since then, I have continued learning, experimenting,
-
-              and developing projects that challenge me to think
-
-              beyond the ordinary.
-
-            </p>
-
-          </div>
-
-          <div class="about-card fade">
-
-            <h3>My philosophy</h3>
+            <h3>Discovering development</h3>
 
             <p>
 
-              I believe technology should do more than look impressive.
+              My journey into coding began in 2023, when I started
 
-              It should solve real problems, create opportunities,
-
-              and make everyday experiences better.
-
-              <br><br>
-
-              I am interested in building products with purpose,
-
-              strong user experiences, and the potential to grow
-
-              beyond borders.
+              exploring how websites and digital experiences are built.
 
             </p>
 
           </div>
 
-        </div>
+          <div class="journey-card">
 
-      </section>
+            <div class="journey-number">02 — THE FOUNDATION</div>
 
-      <!-- JOURNEY -->
-
-      <section id="journey">
-
-        <div class="fade">
-
-          <div class="section-label">02 / My journey</div>
-
-          <h2 class="section-title">
-
-            Every great idea starts somewhere.
-
-          </h2>
-
-          <p class="section-description">
-
-            My journey is still unfolding. Every project, lesson,
-
-            and challenge is part of becoming a better developer
-
-            and builder.
-
-          </p>
-
-        </div>
-
-        <div class="journey">
-
-          <div class="journey-card fade">
-
-            <div class="number">01 — 2023</div>
-
-            <h3>The beginning</h3>
+            <h3>Building my skills</h3>
 
             <p>
 
-              Started learning programming and building
+              Through learning and personal projects, I developed
 
-              a foundation in web development.
-
-            </p>
-
-          </div>
-
-          <div class="journey-card fade">
-
-            <div class="number">02 — Learning</div>
-
-            <h3>Building experience</h3>
-
-            <p>
-
-              Explored frontend and backend development while
-
-              creating personal projects and improving my skills.
+              experience with frontend and backend technologies.
 
             </p>
 
           </div>
 
-          <div class="journey-card fade">
+          <div class="journey-card">
 
-            <div class="number">03 — The vision</div>
+            <div class="journey-number">03 — THE VISION</div>
 
             <h3>Creating VYBE</h3>
 
             <p>
 
-              Started building a social platform with the ambition
+              I began working on VYBE with the ambition of creating
 
-              to create a different kind of digital community.
+              a social platform that can grow from Africa to the world.
 
             </p>
 
@@ -1226,99 +1196,83 @@
 
         </div>
 
-      </section>
+        <div style="margin-top:65px">
 
-      <!-- SKILLS -->
+          <div class="section-label">Technologies and tools</div>
 
-      <section id="skills">
+          <h2 class="section-title">My development toolkit.</h2>
 
-        <div class="fade">
+          <div class="skills">
 
-          <div class="section-label">03 / Technical skills</div>
+            <span class="skill">HTML</span>
+
+            <span class="skill">CSS</span>
+
+            <span class="skill">JavaScript</span>
+
+            <span class="skill">React</span>
+
+            <span class="skill">Node.js</span>
+
+            <span class="skill">Express.js</span>
+
+            <span class="skill">MongoDB</span>
+
+            <span class="skill">Firebase</span>
+
+            <span class="skill">Git</span>
+
+            <span class="skill">Tailwind CSS</span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <section id="vybe">
+
+      <div class="container">
+
+        <div class="vybe-section">
+
+          <div class="section-label">03 / The vision</div>
 
           <h2 class="section-title">
 
-            Tools I work with.
+            Built with ambition.<br>
+
+            Made for connection.
 
           </h2>
 
-          <p class="section-description">
+          <p>
 
-            Technologies I have explored and used while learning
+            VYBE is a social platform founded by Nnaemeka Cyril
 
-            and developing my projects.
+            Chukwuemeka. Its vision is to create a fresh digital
+
+            experience where people can connect, discover content
+
+            and express themselves.
 
           </p>
-
-        </div>
-
-        <div class="skills fade">
-
-          <span class="skill">HTML</span>
-
-          <span class="skill">CSS</span>
-
-          <span class="skill">JavaScript</span>
-
-          <span class="skill">React</span>
-
-          <span class="skill">Vite</span>
-
-          <span class="skill">Tailwind CSS</span>
-
-          <span class="skill">Node.js</span>
-
-          <span class="skill">Express.js</span>
-
-          <span class="skill">MongoDB</span>
-
-          <span class="skill">Firebase</span>
-
-          <span class="skill">Git</span>
-
-          <span class="skill">GitHub</span>
-
-        </div>
-
-      </section>
-
-      <!-- VYBE -->
-
-      <section id="vybe">
-
-        <div class="vybe-section fade">
-
-          <div class="section-label">04 / My biggest vision</div>
-
-          <h2>Meet VYBE.</h2>
 
           <p>
 
-            VYBE is a social platform I am building from Nigeria
+            The ambition is bigger than launching another application.
 
-            with a global ambition.
+            It is about building a product with its own identity,
 
-            The goal is to create a digital space where people
+            meaningful experiences and the potential to reach
 
-            can connect, express themselves, discover communities,
-
-            and experience social interaction in a fresh way.
-
-            <br><br>
-
-            VYBE is more than a website to me. It represents
-
-            an idea, a challenge, and a long-term vision that
-
-            I am working to bring to life.
+            people around the world.
 
           </p>
 
-          <a href="https://vybecom.vercel.app"
-
-             target="_blank"
-
-             rel="noopener noreferrer">
+          <a href="https://vybecom.vercel.app" class="btn btn-primary">
 
             Visit VYBE ↗
 
@@ -1326,246 +1280,158 @@
 
         </div>
 
-      </section>
+      </div>
 
-      <!-- PROJECTS -->
+    </section>
 
-      <section id="projects">
+    <section id="projects">
 
-        <div class="fade">
+      <div class="container">
 
-          <div class="section-label">05 / Selected work</div>
+        <div class="section-label">04 / Selected work</div>
 
-          <h2 class="section-title">
+        <h2 class="section-title">Things I've built.</h2>
 
-            Things I have built.
+        <p class="section-description">
 
-          </h2>
+          A selection of personal projects created as part of my
 
-          <p class="section-description">
-
-            A selection of personal projects created as part
-
-            of my development journey.
-
-          </p>
-
-        </div>
-
-        <div class="projects">
-
-          <div class="project fade">
-
-            <h3>VYBE</h3>
-
-            <p>
-
-              A social platform focused on connection,
-
-              discovery, and community.
-
-            </p>
-
-            <a href="https://vybecom.vercel.app" target="_blank" rel="noopener noreferrer">
-
-              Explore project ↗
-
-            </a>
-
-          </div>
-
-          <div class="project fade">
-
-            <h3>FinTrack</h3>
-
-            <p>
-
-              A personal finance and financial tracking project.
-
-            </p>
-
-            <a href="https://agent-6abbc47c5558d14963978a75--emeka-fintrack.netlify.app/" target="_blank" rel="noopener noreferrer">
-
-              View project ↗
-
-            </a>
-
-          </div>
-
-          <div class="project fade">
-
-            <h3>Trading Broker App</h3>
-
-            <p>
-
-              A trading-focused interface project.
-
-            </p>
-
-            <a href="https://agent-6abbd076c70385--stupendous-banoffee-9d4965.netlify.app/" target="_blank" rel="noopener noreferrer">
-
-              View project ↗
-
-            </a>
-
-          </div>
-
-          <div class="project fade">
-
-            <h3>Logistics & Delivery</h3>
-
-            <p>
-
-              A logistics and delivery platform interface project.
-
-            </p>
-
-            <a href="https://agent-6abbe813c767a337f15b5--logistics-delievery.netlify.app/" target="_blank" rel="noopener noreferrer">
-
-              View project ↗
-
-            </a>
-
-          </div>
-
-          <div class="project fade">
-
-            <h3>E-commerce Project</h3>
-
-            <p>
-
-              An online shopping experience built as a personal project.
-
-            </p>
-
-            <a href="https://sprightly-sopapillas-c32fc8.netlify.app/" target="_blank" rel="noopener noreferrer">
-
-              View project ↗
-
-            </a>
-
-          </div>
-
-          <div class="project fade">
-
-            <h3>Spotify-inspired App</h3>
-
-            <p>
-
-              A music streaming interface inspired by modern music platforms.
-
-            </p>
-
-            <a href="https://spotify-ytiu.vercel.app/" target="_blank" rel="noopener noreferrer">
-
-              View project ↗
-
-            </a>
-
-          </div>
-
-        </div>
-
-      </section>
-
-      <!-- PORTFOLIO AND CONTACT -->
-
-      <section class="contact" id="contact">
-
-        <div class="section-label">06 / Connect</div>
-
-        <h2 class="section-title fade">
-
-          Let's build something meaningful.
-
-        </h2>
-
-        <p class="section-description fade">
-
-          I am interested in technology, collaboration,
-
-          new ideas, and opportunities to create products
-
-          that make a difference.
+          journey in software development.
 
         </p>
 
-        <div class="actions fade">
+        <div class="project-grid">
 
-          <a href="https://my-first-portfolio-gpi5.vercel.app/"
+          <div class="project">
 
-             target="_blank"
+            <h3>VYBE</h3>
 
-             rel="noopener noreferrer"
+            <p>A social platform focused on connection, discovery and expression.</p>
 
-             class="btn btn-primary">
+            <a href="https://vybecom.vercel.app">Explore project ↗</a>
 
-            Explore My Portfolio ↗
+          </div>
 
-          </a>
+          <div class="project">
 
-          <a href="https://vybecom.vercel.app"
+            <h3>FinTrack</h3>
 
-             target="_blank"
+            <p>A personal finance tracking project.</p>
 
-             rel="noopener noreferrer"
+            <a href="https://agent-6abbc47c5558d14963978a75--emeka-fintrack.netlify.app/">View project ↗</a>
 
-             class="btn btn-outline">
+          </div>
 
-            Discover VYBE ↗
+          <div class="project">
 
-          </a>
+            <h3>Trading Broker App</h3>
+
+            <p>A trading and brokerage interface project.</p>
+
+            <a href="https://agent-6abbd076c70385--stupendous-banoffee-9d4965.netlify.app/">View project ↗</a>
+
+          </div>
+
+          <div class="project">
+
+            <h3>Logistics & Delivery</h3>
+
+            <p>A logistics and delivery platform concept.</p>
+
+            <a href="https://agent-6abbe813c767a337f15b5--logistics-delievery.netlify.app/">View project ↗</a>
+
+          </div>
+
+          <div class="project">
+
+            <h3>E-commerce</h3>
+
+            <p>An online shopping experience project.</p>
+
+            <a href="https://sprightly-sopapillas-c32fc8.netlify.app/">View project ↗</a>
+
+          </div>
+
+          <div class="project">
+
+            <h3>Spotify-inspired App</h3>
+
+            <p>A music streaming interface inspired by modern music platforms.</p>
+
+            <a href="https://spotify-ytiu.vercel.app/">View project ↗</a>
+
+          </div>
 
         </div>
 
-      </section>
+      </div>
 
-    </main>
+    </section>
 
-    <footer>
+    <section id="contact">
 
-      © <span id="year"></span> Nnaemeka Cyril Chukwuemeka.
+      <div class="container">
 
-      Built with purpose.
+        <div class="contact-box">
 
-    </footer>
+          <div class="section-label">05 / Connect</div>
 
-  </div>
+          <h2 class="section-title">Let's build something meaningful.</h2>
+
+          <p class="section-description">
+
+            Explore my work, learn more about my development journey
+
+            and follow what we're building with VYBE.
+
+          </p>
+
+          <div class="actions" style="justify-content:center">
+
+            <a href="https://my-first-portfolio-gpi5.vercel.app/"
+
+               target="_blank" rel="noopener" class="btn btn-primary">
+
+              Visit My Portfolio ↗
+
+            </a>
+
+            <a href="https://vybecom.vercel.app"
+
+               class="btn btn-secondary">
+
+              Explore VYBE ↗
+
+            </a>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer>
+
+    <div class="container footer-inner">
+
+      <a href="https://vybecom.vercel.app" class="logo">VYBE<span>.</span></a>
+
+      <p>© <span id="year"></span> Nnaemeka Cyril Chukwuemeka. All rights reserved.</p>
+
+      <a href="https://my-first-portfolio-gpi5.vercel.app/">
+
+        Personal Portfolio ↗
+
+      </a>
+
+    </div>
+
+  </footer>
 
   <script>
 
     document.getElementById("year").textContent =
-
-      new Date().getFullYear();
-
-    const observer = new IntersectionObserver((entries) => {
-
-      entries.forEach(entry => {
-
-        if (entry.isIntersecting) {
-
-          entry.target.classList.add("visible");
-
-          observer.unobserve(entry.target);
-
-        }
-
-      });
-
-    }, {
-
-      threshold: 0.12
-
-    });
-
-    document.querySelectorAll(".fade").forEach(element => {
-
-      observer.observe(element);
-
-    });
-
-  </script>
-
-</body>
-
-</html>
