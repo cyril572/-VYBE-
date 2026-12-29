@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -102,6 +102,7 @@ textarea{width:100%;height:84px;background:var(--ink);border:1.5px solid var(--l
       <button role="tab" data-tab="following" aria-selected="false">Following</button>
       <button role="tab" data-tab="nearby" aria-selected="false">Nearby</button>
     </div>
+    <button id="daily" class="bell" type="button" aria-label="VYBE Daily" style="right:3.4rem;font-size:1.25rem;line-height:1.2">🔥</button>
     <a id="bell" class="bell" href="notification.html" aria-label="Notifications">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 004 0"/></svg>
       <i id="bdot" hidden></i>
@@ -131,7 +132,7 @@ textarea{width:100%;height:84px;background:var(--ink);border:1.5px solid var(--l
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getDatabase,ref,get,set,update,push,remove,onValue,onChildAdded,onChildChanged,onChildRemoved,query,orderByChild,equalTo,limitToLast,limitToFirst,serverTimestamp,increment} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import {getDatabase,ref,get,set,update,push,remove,onValue,onChildAdded,onChildChanged,onChildRemoved,query,orderByChild,equalTo,limitToLast,limitToFirst,serverTimestamp,increment,runTransaction} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 /* ====== FILL THIS IN ====== */
 const firebaseConfig={
@@ -388,6 +389,84 @@ function openCreate(){
   };
   openSheet("New video",body,post);
 }
+
+/* ---------- VYBE Daily ---------- */
+// One question a day for everyone, on Lagos time. Index 0 is Sunday.
+const PROMPTS=["Share one lesson life taught you.","Show us something that made you smile today.","What's one thing you wish people understood about you?","Show us your hidden talent.","Tell us something nobody knows about you.","Show us your best outfit.","What would you do with ₦1 million?"];
+const dayKey=t=>new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos"}).format(t);
+
+function openDaily(){
+  const today=dayKey(Date.now()),yesterday=dayKey(Date.now()-864e5),uid=me.uid;
+  let posts={},votes={},voice=null,rec=null;
+  const body=h(`<div class="col" style="align-items:stretch"><b class="st"></b><h2></h2><p class="muted msg-d">Loading...</p><div class="list"></div></div>`);
+  const form=h(`<form class="col" style="align-items:stretch" hidden><textarea maxlength="300" placeholder="Your answer" aria-label="Your answer"></textarea><input type="file" accept="image/*,video/*,audio/*" aria-label="Add a photo, video or voice recording"><button type="button" class="btn alt">Record voice</button><audio controls hidden style="width:100%"></audio><button class="btn">Post my answer</button></form>`);
+  const msg=$(".msg-d",body),list=$(".list",body),file=$("input",form),mic=$(".alt",form),pv=$("audio",form),send=$("button:not(.alt)",form);
+  $("h2",body).textContent=PROMPTS[new Date(today).getUTCDay()];
+
+  const draw=()=>{
+    const count=id=>Object.keys(votes[id]||{}).length;
+    const ids=Object.keys(posts).sort((a,b)=>count(b)-count(a));
+    form.hidden=!!posts[uid];
+    msg.textContent=ids.length?"":"No answers yet. Be the first.";
+    list.replaceChildren(...ids.map((id,i)=>{
+      const p=posts[id],a=h(`<article style="padding:.9rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere"><small class="muted" hidden>VYBE of the Day</small><b></b><p></p></article>`);
+      $("small",a).hidden=!(i===0&&count(id));
+      $("b",a).textContent=p.name;$("p",a).textContent=p.text||"";
+      if(p.url){const m=document.createElement({image:"img",video:"video",audio:"audio"}[p.type]||"video");m.src=p.url;m.style.cssText="width:100%;max-height:320px;border-radius:14px;margin:.5rem 0";if(p.type==="image")m.alt="";else{m.controls=true;m.playsInline=true}a.append(m)}
+      const on=!!votes[id]?.[uid],b=h(`<button class="btn alt" style="height:38px"></button>`);
+      b.textContent=`${on?"Voted":"Vote"} (${count(id)})`;if(on)b.style.background="var(--brand)";b.disabled=id===uid;
+      b.onclick=()=>set(R(`dailyVotes/${today}/${id}/${uid}`),on?null:true).catch(()=>toast("Couldn't save your vote"));
+      a.append(b);return a;
+    }));
+  };
+
+  // Voice recording
+  mic.onclick=async()=>{
+    if(rec?.state==="recording")return rec.stop();
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];
+      if(!body.isConnected)return stream.getTracks().forEach(x=>x.stop());
+      rec=new MediaRecorder(stream);
+      rec.ondataavailable=e=>parts.push(e.data);
+      rec.onstop=()=>{stream.getTracks().forEach(x=>x.stop());voice=new Blob(parts,{type:rec.mimeType});pv.src=URL.createObjectURL(voice);pv.hidden=false;file.value="";mic.textContent="Record again"};
+      rec.start();mic.textContent="Stop recording";
+    }catch{toast("Allow microphone access to record")}
+  };
+  file.onchange=()=>{if(rec?.state==="recording")rec.stop();voice=null;pv.hidden=true;mic.textContent="Record voice"};
+
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(rec?.state==="recording")return toast("Stop the recording first");
+    const text=$("textarea",form).value.trim(),f=file.files[0]||voice;
+    if(!text&&!f)return toast("Write, record or add a file");
+    if(f&&f.size>50*1048576)return toast("Keep files under 50MB");
+    send.disabled=true;send.textContent="Posting...";
+    try{
+      const post={name:myName(),text,createdAt:serverTimestamp()};
+      if(f){
+        const fd=new FormData();fd.append("file",f);fd.append("upload_preset",UPLOAD_PRESET);fd.append("folder","vybe/daily");
+        const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`,{method:"POST",body:fd});
+        if(!r.ok)throw new Error("upload");
+        post.url=(await r.json()).secure_url;post.type=f===voice?"audio":f.type.split("/")[0];
+      }
+      await set(R(`daily/${today}/${uid}`),post);
+      runTransaction(R(`users/${uid}/streak`),s=>s?.last===today?s:{last:today,count:s?.last===yesterday?s.count+1:1}).catch(()=>{});
+      toast("Posted!");
+    }catch{toast("Couldn't post. Try again.")}
+    send.disabled=false;send.textContent="Post my answer";
+  };
+
+  openSheet("VYBE Daily",body,null);
+  body.insertBefore(form,list);
+  const fail=()=>msg.textContent="Couldn't load. Check your database rules.";
+  const offs=[
+    onValue(R(`users/${uid}/streak`),s=>{const v=s.val();$(".st",body).textContent=v&&(v.last===today||v.last===yesterday)?`🔥 ${v.count} day streak`:"🔥 Start your streak"},fail),
+    onValue(R(`daily/${today}`),s=>{posts=s.val()||{};draw()},fail),
+    onValue(R(`dailyVotes/${today}`),s=>{votes=s.val()||{};draw()},fail)
+  ];
+  unsub=()=>{offs.forEach(off=>off());if(rec?.state==="recording")rec.stop()};
+}
+$("#daily").onclick=openDaily;
 
 /* ---------- Nav and session ---------- */
 $("#n-home").onclick=()=>{closeSheet();feed.scrollTo({top:0,behavior:"smooth"})};
