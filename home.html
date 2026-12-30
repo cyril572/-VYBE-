@@ -204,6 +204,16 @@ input,textarea{color:var(--text)}
   .panel{border-radius:22px}
   .sheet.full .panel{height:92dvh;border-radius:22px;overflow:hidden}
 }
+
+/* bigger video, small search button */
+.feed{top:calc(3.2rem + env(safe-area-inset-top,0px))}
+.post{height:calc(100% - 4px);margin:0 4px 4px;border-radius:20px}
+@media (max-width:899px){
+  .app{position:relative}
+  .findbar{position:absolute;z-index:8;right:1rem;top:calc(7rem + env(safe-area-inset-top,0px));background:none;border:0;padding:0}
+  .findbar button{width:40px;height:40px;border:0;border-radius:50%;background:#0006;color:#fff;font-size:0;gap:0}
+  .findbar svg{color:#fff}
+}
 </style>
 </head>
 <body>
