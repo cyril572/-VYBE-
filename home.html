@@ -217,6 +217,7 @@ input,textarea{color:var(--text)}
 .act.muted{color:#fff}
 .act.repost.on{color:#4ade80}
 .act.repost.on svg{fill:none;stroke:#4ade80}
+.topbar{gap:0}.topbar button{padding:.4rem;font-size:.8rem}@media(max-width:375px){.topbar button{padding:.4rem .25rem;font-size:.72rem}}
 </style>
 </head>
 <body>
@@ -228,6 +229,7 @@ input,textarea{color:var(--text)}
       <button role="tab" data-tab="nearby" aria-selected="false">Nearby</button>
     </div>
     <button id="daily" class="bell" type="button" aria-haspopup="true" aria-expanded="false" style="right:3.2rem;font-weight:700;font-size:.85rem;padding:.4rem .2rem">Streak ▾</button>
+    <button id="rooms" class="bell" type="button" aria-label="VYBE Live: rooms and friends" style="right:.8rem;top:calc(3.5rem + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:.35rem;padding:.45rem .85rem;border-radius:99px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border:1px solid #ffffff55;box-shadow:0 6px 18px #7c3aed66;font-weight:700;font-size:.82rem;white-space:nowrap">🎙️ VYBE Live<i id="rdot" hidden></i></button>
     <div id="drop" hidden style="position:absolute;z-index:7;right:.6rem;top:calc(3.4rem + env(safe-area-inset-top,0px));width:250px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:.8rem;display:flex;flex-direction:column;gap:.5rem"></div>
     <a id="bell" class="bell" href="notification.html" aria-label="Notifications">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 004 0"/></svg>
@@ -259,7 +261,7 @@ input,textarea{color:var(--text)}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getDatabase,ref,get,set,update,push,remove,onValue,onChildAdded,onChildChanged,onChildRemoved,query,orderByChild,equalTo,limitToLast,limitToFirst,serverTimestamp,increment,runTransaction} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import {onDisconnect,getDatabase,ref,get,set,update,push,remove,onValue,onChildAdded,onChildChanged,onChildRemoved,query,orderByChild,equalTo,limitToLast,limitToFirst,serverTimestamp,increment,runTransaction} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 /* ====== FILL THIS IN ====== */
 const firebaseConfig={
@@ -871,6 +873,68 @@ document.addEventListener("click",e=>{if(!e.target.closest("#drop,#daily"))shut(
 $("#n-home").onclick=()=>{closeSheet();feed.scrollTo({top:0,behavior:"smooth"})};
 $("#n-disc").onclick=openPeople;$("#n-search").onclick=()=>{openPeople();$("#sb .search").focus()};$("#n-create").onclick=openCreate;$("#n-inbox").onclick=openInbox;$("#n-me").onclick=()=>openProfile(me.uid);
 
+/* ---------- Vybe Rooms + Friends ---------- */
+const val=async p=>(await get(R(p))).val()||{};
+const btn=(text,fn,alt)=>{const b=h(`<button type="button" class="btn${alt?" alt":""}"></button>`);b.textContent=text;b.onclick=async()=>{b.disabled=true;try{await fn()}catch{toast("That didn't work. Check your rules.")}b.disabled=false};return b};
+const label=t=>{const e=h(`<b></b>`);e.textContent=t;return e};
+const nameOf=async id=>(await val(`users/${id}/name`).then(v=>typeof v==="string"?v:""))||"VYBE user";
+
+async function openRooms(){
+  const [pub,inv,reqs,friends]=await Promise.all([val("publicRooms"),val(`roomInvites/${me.uid}`),val(`friendRequests/${me.uid}`),val(`friends/${me.uid}`)]);
+  const out=[btn("＋ Public room",()=>createRoom(false)),btn("＋ Private room",()=>createRoom(true),true)];
+  const invites=Object.entries(inv);
+  if(invites.length)out.push(label("Invitations"),...invites.map(([id,r])=>btn(`Join ${r.name}`,()=>joinRoom(id,r.name,true))));
+  out.push(label("Live now"),...Object.entries(pub).map(([id,r])=>btn(r.name,()=>joinRoom(id,r.name,false,r.host),true)));
+  if(Object.keys(reqs).length)out.push(label("Friend requests"));
+  for(const [id,r] of Object.entries(reqs)){
+    out.push(btn(`Accept ${r.name}`,async()=>{await update(ref(db),{[`friends/${me.uid}/${id}`]:true,[`friends/${id}/${me.uid}`]:true,[`friendRequests/${me.uid}/${id}`]:null});openRooms()}),
+      btn(`Decline ${r.name}`,async()=>{await remove(R(`friendRequests/${me.uid}/${id}`));openRooms()},true));
+  }
+  const names=await Promise.all(Object.keys(friends).map(nameOf));
+  out.push(label(`Friends (${names.length})`),label(names.join(", ")||"No friends yet"));
+  const others=[...following].filter(id=>!friends[id]&&id!==me.uid);
+  if(others.length)out.push(label("Add friends you follow"));
+  for(const id of others.slice(0,20)){
+    const n=await nameOf(id);
+    out.push(btn(`Add ${n}`,async()=>{await set(R(`friendRequests/${id}/${me.uid}`),{name:myName(),at:serverTimestamp()});toast("Request sent")},true));
+  }
+  openSheet("Vybe Rooms",out);
+}
+
+async function createRoom(priv){
+  const name=(prompt("Room name")||"").trim().slice(0,40);
+  if(!name)return;
+  const id=push(R("publicRooms")).key;
+  await set(R(`${priv?"privateRooms":"publicRooms"}/${id}`),{name,host:me.uid});
+  joinRoom(id,name,priv,me.uid);
+}
+
+async function joinRoom(id,name,priv,host){
+  if(priv&&!host)host=await get(R(`privateRooms/${id}/host`)).then(s=>s.val());
+  const mine=R(`roomData/${id}/members/${me.uid}`);
+  await set(mine,myName());
+  if(priv&&host!==me.uid)remove(R(`roomInvites/${me.uid}/${id}`)).catch(()=>{});
+  const who=label(""),log=h(`<div class="col"></div>`),input=h(`<input aria-label="Room message" placeholder="Say something" maxlength="300" style="width:100%;height:44px">`);
+  const say=text=>push(R(`roomData/${id}/chat`),{uid:me.uid,name:myName(),text}).catch(()=>toast("Message not sent"));
+  input.onkeydown=e=>{if(e.key==="Enter"&&input.value.trim()){say(input.value.trim());input.value=""}};
+  const body=[who,log,btn("👏",()=>say("👏"),true),btn("❤️",()=>say("❤️"),true),btn("✋ Raise hand",()=>say("✋ I'd like to speak"),true)];
+  if(host===me.uid){
+    body.push(btn("Invite friends",async()=>{
+      const ids=Object.keys(await val(`friends/${me.uid}`));
+      if(!ids.length)return toast("Add friends first");
+      const u={};
+      ids.forEach(f=>{u[`roomInvites/${f}/${id}`]={name,from:me.uid};if(priv)u[`privateRooms/${id}/invited/${f}`]=true});
+      await update(ref(db),u);toast("Friends invited");
+    }),btn("End room",async()=>{const u={[`${priv?"privateRooms":"publicRooms"}/${id}`]:null};Object.keys(await val(`friends/${me.uid}`)).forEach(f=>u[`roomInvites/${f}/${id}`]=null);await update(ref(db),u);closeSheet()},true));
+  }
+  openSheet(name,body,input);
+  const offChat=onValue(query(R(`roomData/${id}/chat`),limitToLast(50)),s=>{const rows=[];s.forEach(c=>{rows.push(label(`${c.val().name}: ${c.val().text}`))});log.replaceChildren(...rows)});
+  const offWho=onValue(R(`roomData/${id}/members`),s=>who.textContent="In room: "+Object.values(s.val()||{}).join(", "));
+  onDisconnect(mine).remove();
+  unsub=()=>{offChat();offWho();remove(mine)};
+}
+$("#rooms").onclick=()=>openRooms().catch(()=>toast("Couldn't load rooms. Check your rules."));
+
 onAuthStateChanged(auth,async u=>{
   if(!u)return location.replace(LOGIN);
   if(me)return;me=u;
@@ -878,6 +942,8 @@ onAuthStateChanged(auth,async u=>{
   avatar($("#me"),{name:myName(),photoURL:meDoc.photoURL||u.photoURL});
   try{const s=await Promise.race([get(R(`following/${u.uid}`)),wait(3500)]);s.forEach(c=>{following.add(c.key)})}catch{}
   startFeed();
+  const dot=()=>Promise.all([val(`friendRequests/${u.uid}`),val(`roomInvites/${u.uid}`)]).then(([a,b])=>{const n=Object.keys(a).length+Object.keys(b).length;$("#rdot").textContent=n;$("#rdot").hidden=!n});
+  onValue(R(`friendRequests/${u.uid}`),()=>dot().catch(()=>{}));onValue(R(`roomInvites/${u.uid}`),()=>dot().catch(()=>{}));
   // Red number on the bell: unread notifications
   onValue(query(R(`notifications/${u.uid}`),orderByChild("createdAt"),limitToLast(60)),s=>{
     let n=0;s.forEach(c=>{if(!c.val().read)n++});
