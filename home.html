@@ -214,6 +214,9 @@ input,textarea{color:var(--text)}
   .findbar button{width:40px;height:40px;border:0;border-radius:50%;background:#0006;color:#fff;font-size:0;gap:0}
   .findbar svg{color:#fff}
 }
+.act.muted{color:#fff}
+.act.repost.on{color:#4ade80}
+.act.repost.on svg{fill:none;stroke:#4ade80}
 </style>
 </head>
 <body>
@@ -320,6 +323,7 @@ function postEl(p){
   <div class="rail">
     <button class="act like" type="button" aria-label="Like" data-n="0">${I.heart}<span>0</span></button>
     <button class="act comment" type="button" aria-label="Comments">${I.comment}<span>0</span></button>
+    <button class="act repost" type="button" aria-label="Repost" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3"/></svg><span>Repost</span></button>
     <button class="act share" type="button" aria-label="Share">${I.share}<span>Share</span></button>
     <button class="act sound muted" type="button" aria-label="Toggle sound">${I.sound}</button>
   </div>`;
@@ -330,8 +334,23 @@ function postEl(p){
   $(".cap",el).textContent=p.caption||"";
   $(".follow",el).dataset.a=p.authorId;
   counts(el,p);
+  get(R(`reposts/${p.id}`)).then(s=>{el._rp=Object.keys(s.val()||{});showRepost(el);applyTab()}).catch(()=>{});
   get(R(`likes/${p.id}/${me.uid}`)).then(s=>s.exists()&&mark(el,true)).catch(()=>{});
   return el;
+}
+
+// Repost: saved in reposts/{post}/{you}
+function showRepost(el){
+  const b=$(".repost",el),l=el._rp||[],on=l.includes(me.uid);
+  b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);$("span",b).textContent=l.length?fmt(l.length):"Repost";
+}
+async function toggleRepost(el){
+  if(el._busy)return;el._busy=true;
+  const old=el._rp||[],on=!old.includes(me.uid);
+  el._rp=on?[...old,me.uid]:old.filter(u=>u!==me.uid);showRepost(el);
+  try{await set(R(`reposts/${el.dataset.id}/${me.uid}`),on?true:null);toast(on?"Reposted":"Repost removed")}
+  catch{el._rp=old;showRepost(el);toast("Couldn't repost")}
+  el._busy=false;
 }
 
 // Like: saved in likes/{post}/{you}, the counter on the post, and a notification
@@ -361,7 +380,7 @@ async function delPost(p){
 
 function applyTab(){
   let n=0;
-  feed.querySelectorAll(".post").forEach(el=>{const p=el._p,ok=tab==="foryou"||(tab==="following"?following.has(p.authorId):!!p.country&&p.country===meDoc.country);el.hidden=!ok;if(ok)n++});
+  feed.querySelectorAll(".post").forEach(el=>{const p=el._p,ok=tab==="foryou"||(tab==="following"?(following.has(p.authorId)||(el._rp||[]).some(u=>following.has(u))):!!p.country&&p.country===meDoc.country);el.hidden=!ok;if(ok)n++});
   const e=$("#empty");e.hidden=n>0;
   if(!n){const m={foryou:["No videos yet","Tap + to post the first one."],following:["Nothing here yet","Follow creators and their videos will show up here."],nearby:["Nothing nearby yet","Videos from your country will show up here."]}[tab];e.innerHTML=`<h2>${m[0]}</h2><p>${m[1]}</p>`}
 }
@@ -377,10 +396,11 @@ const refresh=()=>{paintFollow();applyTab()};
 function startFeed(){
   const q=query(R("posts"),limitToLast(30));
   const fail=()=>{const e=$("#empty");e.hidden=false;e.innerHTML="<h2>Couldn't load videos</h2><p>Check your database rules and databaseURL.</p>"};
-  onChildAdded(q,s=>{const el=postEl({id:s.key,...s.val()});feed.insertBefore(el,feed.firstChild);io.observe(el);refresh()},fail);
+  let ready=false;
+  onChildAdded(q,s=>{const el=postEl({id:s.key,...s.val()});const spot=ready?feed.firstChild:feed.children[Math.floor(Math.random()*(feed.children.length+1))]||null;feed.insertBefore(el,spot);io.observe(el);refresh()},fail);
   onChildChanged(q,s=>{const el=feed.querySelector(`[data-id="${s.key}"]`);if(el){el._p={id:s.key,...s.val()};counts(el,el._p)}});
   onChildRemoved(q,s=>{const el=feed.querySelector(`[data-id="${s.key}"]`);if(el){io.unobserve(el);el.remove();refresh()}});
-  get(q).then(refresh).catch(fail);
+  get(q).then(()=>{ready=true;feed.scrollTop=0;refresh()}).catch(fail);
 }
 
 // Follow: saved on both sides, following/{you}/{them} and followers/{them}/{you}
@@ -398,7 +418,8 @@ feed.addEventListener("click",e=>{
   const b=e.target.closest("button"),p=el._p;
   if(e.target.closest(".av,.nm"))return openProfile(p.authorId);
   if(b){
-    if(b.classList.contains("like"))setLike(el,!b.classList.contains("on"));
+    if(b.classList.contains("repost"))toggleRepost(el);
+    else if(b.classList.contains("like"))setLike(el,!b.classList.contains("on"));
     else if(b.classList.contains("follow"))p.authorId===me.uid?delPost(p):toggleFollow(p.authorId);
     else if(b.classList.contains("comment"))openComments(el);
     else if(b.classList.contains("share"))sharePost(p);
