@@ -932,6 +932,7 @@ function liveCall(db,roomId,uid,name){
 
   // The smaller uid always makes the offer, so two offers never collide
   async function call(id,s,label){
+    if(peers.get(id)?.s===s)return;
     const p=peer(id,s,label);
     for(const kind of ["audio","video"])p.pc.addTransceiver(track(kind)||kind,{direction:"sendrecv"});
     await p.pc.setLocalDescription();
@@ -964,6 +965,7 @@ function liveCall(db,roomId,uid,name){
       }
     }catch{busy=false;stat.textContent="Allow camera and microphone in your browser, then try again.";return}
     if(dead){local?.getTracks().forEach(t=>t.stop());return}
+    try{
     session=crypto.randomUUID();
     if(local)tile(uid,"You",local);
     stat.textContent=local?"You're live":"Watching live";
@@ -977,6 +979,7 @@ function liveCall(db,roomId,uid,name){
       for(const id of [...peers.keys()])if(all[id]?.s!==peers.get(id).s)drop(id);
       for(const [id,x] of Object.entries(all))if(uid<id&&peers.get(id)?.s!==x.s)queue=queue.then(()=>call(id,x.s,x.name)).catch(console.error);
     },()=>stat.textContent="Call blocked. Check your database rules."));
+    }catch{leave();stat.textContent="Call blocked. Check your database rules."}
     busy=false;
   }
 
@@ -1095,3 +1098,4 @@ onAuthStateChanged(auth,async u=>{
 </script>
 </body>
 </html>
+
