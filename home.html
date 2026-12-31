@@ -41,7 +41,7 @@ svg{display:block}
 .who{display:flex;flex-direction:column;line-height:1.25;min-width:0}
 .nm{font-weight:600}
 .who small{color:#ffffffb3}
-.follow{margin-left:auto;background:var(--brand);border-radius:99px;padding:.45rem 1rem;font-weight:600;font-size:.9rem}
+.follow{display:block;margin-top:.6rem;pointer-events:auto;background:var(--brand);border-radius:99px;padding:.45rem 1rem;font-weight:600;font-size:.9rem}
 .follow.on,.fbtn.on{background:#ffffff26}
 .meta{position:absolute;z-index:3;left:1rem;right:5rem;bottom:1.4rem;overflow-wrap:anywhere}
 .rail{position:absolute;z-index:3;right:.6rem;bottom:1.4rem;display:flex;flex-direction:column;align-items:center;gap:1.1rem}
@@ -218,6 +218,16 @@ input,textarea{color:var(--text)}
 .act.repost.on{color:#4ade80}
 .act.repost.on svg{fill:none;stroke:#4ade80}
 .topbar{gap:0}.topbar button{padding:.4rem;font-size:.8rem}@media(max-width:375px){.topbar button{padding:.4rem .25rem;font-size:.72rem}}
+.live{align-self:stretch;width:100%}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.5rem}
+.tile{position:relative;aspect-ratio:3/4;max-height:42vh;width:100%;border-radius:14px;overflow:hidden;background:#1c1230}
+.tile video{width:100%;height:100%;object-fit:cover}
+.tile span{position:absolute;left:.5rem;bottom:.4rem;color:#fff;font-size:.8rem;font-weight:600;text-shadow:0 1px 3px #000}
+.lstat{text-align:center;margin:.6rem 0;font-size:.9rem}
+.lbar{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.lbtn{min-height:44px;padding:0 1rem;border-radius:99px;font-weight:600;border:1.5px solid var(--line);background:var(--panel);color:var(--text)}
+.lbtn.go{background:var(--brand);color:#fff;border-color:transparent}
+.lbtn.end{background:#d92d45;color:#fff;border-color:transparent}
 </style>
 </head>
 <body>
@@ -320,8 +330,8 @@ const mark=(el,on)=>{const b=$(".like",el);b.classList.toggle("on",on);b.setAttr
 function postEl(p){
   const el=document.createElement("article");el.className="post";el._p=p;el.dataset.id=p.id;
   el.innerHTML=`<video loop muted playsinline preload="metadata"></video>
-  <div class="author"><div class="av" role="button" tabindex="0" aria-label="Open profile"></div><div class="who"><span class="nm"></span><small></small></div><button class="follow" type="button">Follow</button></div>
-  <div class="meta"><p class="cap"></p></div>
+  <div class="author"><div class="av" role="button" tabindex="0" aria-label="Open profile"></div><div class="who"><span class="nm"></span><small></small></div></div>
+  <div class="meta"><p class="cap"></p><button class="follow" type="button">Follow</button></div>
   <div class="rail">
     <button class="act like" type="button" aria-label="Like" data-n="0">${I.heart}<span>0</span></button>
     <button class="act comment" type="button" aria-label="Comments">${I.comment}<span>0</span></button>
@@ -874,6 +884,137 @@ $("#n-home").onclick=()=>{closeSheet();feed.scrollTo({top:0,behavior:"smooth"})}
 $("#n-disc").onclick=openPeople;$("#n-search").onclick=()=>{openPeople();$("#sb .search").focus()};$("#n-create").onclick=openCreate;$("#n-inbox").onclick=openInbox;$("#n-me").onclick=()=>openProfile(me.uid);
 
 /* ---------- Vybe Rooms + Friends ---------- */
+// For calls across strict mobile networks, add your TURN server to this list.
+const ICE={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}]};
+
+function liveCall(db,roomId,uid,name){
+  const el=document.createElement("div");el.className="live";
+  el.innerHTML=`<div class="tiles"></div><p class="lstat" role="status">Go live or just watch</p><div class="lbar"></div>`;
+  const tiles=el.querySelector(".tiles"),stat=el.querySelector(".lstat"),bar=el.querySelector(".lbar");
+  const base=`roomData/${roomId}/rtc`,R=p=>ref(db,`${base}/${p}`),peers=new Map();
+  let local=null,session=null,offs=[],facing="user",queue=Promise.resolve(),dead=false,busy=false;
+
+  const button=(text,fn,cls="")=>{const b=document.createElement("button");b.type="button";b.className="lbtn "+cls;b.textContent=text;b.onclick=()=>fn(b);return b};
+  const track=kind=>local?.getTracks().find(t=>t.kind===kind)||null;
+
+  function tile(id,label,stream){
+    let t=tiles.querySelector(`[data-id="${id}"]`);
+    if(!t){
+      t=document.createElement("div");t.className="tile";t.dataset.id=id;
+      t.innerHTML=`<video autoplay playsinline></video><span></span>`;
+      t.onclick=()=>t.firstChild.play().catch(()=>{});
+      tiles.append(t);
+    }
+    const v=t.firstChild;v.muted=id===uid;
+    if(v.srcObject!==stream)v.srcObject=stream;
+    v.play().catch(()=>stat.textContent="Tap a tile to hear it");
+    t.lastChild.textContent=label;
+  }
+
+  function drop(id){
+    peers.get(id)?.pc.close();peers.delete(id);
+    tiles.querySelector(`[data-id="${id}"]`)?.remove();
+  }
+
+  function peer(id,s,label){
+    let p=peers.get(id);
+    if(p&&p.s===s)return p;
+    if(p)drop(id);
+    const pc=new RTCPeerConnection(ICE),stream=new MediaStream();
+    p={pc,s,ice:[]};peers.set(id,p);
+    pc.onicecandidate=e=>{if(e.candidate)send(id,s,{ice:e.candidate.toJSON()})};
+    pc.ontrack=e=>{stream.addTrack(e.track);tile(id,label,stream)};
+    pc.onconnectionstatechange=()=>{if(pc.connectionState==="failed")stat.textContent=`Couldn't connect to ${label}. This network may need a TURN server.`};
+    return p;
+  }
+
+  const send=(to,ts,data)=>set(push(R(`inbox/${to}`)),{from:uid,fs:session,ts,name,...data}).catch(()=>stat.textContent="Call blocked. Check your database rules.");
+
+  // The smaller uid always makes the offer, so two offers never collide
+  async function call(id,s,label){
+    const p=peer(id,s,label);
+    for(const kind of ["audio","video"])p.pc.addTransceiver(track(kind)||kind,{direction:"sendrecv"});
+    await p.pc.setLocalDescription();
+    await send(id,s,{sdp:p.pc.localDescription.toJSON()});
+  }
+
+  async function receive(m){
+    if(m.ts!==session)return;
+    if(m.sdp){
+      const p=peer(m.from,m.fs,m.name);
+      await p.pc.setRemoteDescription(m.sdp);
+      if(m.sdp.type==="offer"){
+        for(const t of p.pc.getTransceivers()){t.direction="sendrecv";await t.sender.replaceTrack(track(t.receiver.track.kind))}
+        await p.pc.setLocalDescription();
+        await send(m.from,m.fs,{sdp:p.pc.localDescription.toJSON()});
+      }
+      for(const c of p.ice.splice(0))await p.pc.addIceCandidate(c);
+    }else if(m.ice){
+      const p=peers.get(m.from);
+      if(!p||p.s!==m.fs)return;
+      if(p.pc.remoteDescription)await p.pc.addIceCandidate(m.ice);else p.ice.push(m.ice);
+    }
+  }
+
+  async function join(mode){
+    if(busy)return;busy=true;
+    try{
+      if(mode!=="watch"){
+        local=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:mode==="video"&&{facingMode:facing,width:{ideal:480},height:{ideal:640},frameRate:{ideal:20}}});
+      }
+    }catch{busy=false;stat.textContent="Allow camera and microphone in your browser, then try again.";return}
+    if(dead){local?.getTracks().forEach(t=>t.stop());return}
+    session=crypto.randomUUID();
+    if(local)tile(uid,"You",local);
+    stat.textContent=local?"You're live":"Watching live";
+    controls(mode);
+    await remove(R(`inbox/${uid}`));
+    onDisconnect(R(`peers/${uid}`)).remove();onDisconnect(R(`inbox/${uid}`)).remove();
+    offs.push(onChildAdded(R(`inbox/${uid}`),c=>{const m=c.val();remove(c.ref);queue=queue.then(()=>receive(m)).catch(console.error)}));
+    await set(R(`peers/${uid}`),{s:session,name});
+    offs.push(onValue(R("peers"),snap=>{
+      const all=snap.val()||{};
+      for(const id of [...peers.keys()])if(all[id]?.s!==peers.get(id).s)drop(id);
+      for(const [id,x] of Object.entries(all))if(uid<id&&peers.get(id)?.s!==x.s)queue=queue.then(()=>call(id,x.s,x.name)).catch(console.error);
+    },()=>stat.textContent="Call blocked. Check your database rules."));
+    busy=false;
+  }
+
+  function controls(mode){
+    bar.replaceChildren();
+    const toggle=(kind,on,off)=>button(on,b=>{const t=track(kind);t.enabled=!t.enabled;b.textContent=t.enabled?on:off});
+    if(mode!=="watch")bar.append(toggle("audio","Mute","Unmute"));
+    if(mode==="video")bar.append(toggle("video","Camera off","Camera on"),button("Flip camera",flip));
+    bar.append(button("Leave call",leave,"end"));
+  }
+
+  async function flip(){
+    const next=facing==="user"?"environment":"user",old=track("video"),was=old.enabled;
+    old.stop();local.removeTrack(old);
+    let fresh;
+    try{fresh=(await navigator.mediaDevices.getUserMedia({video:{facingMode:next}})).getVideoTracks()[0];facing=next}
+    catch{fresh=(await navigator.mediaDevices.getUserMedia({video:{facingMode:facing}})).getVideoTracks()[0]}
+    fresh.enabled=was;local.addTrack(fresh);
+    for(const p of peers.values())for(const t of p.pc.getTransceivers())if(t.receiver.track.kind==="video")await t.sender.replaceTrack(fresh);
+    tile(uid,"You",local);
+  }
+
+  function leave(){
+    offs.forEach(off=>off());offs=[];
+    [...peers.keys()].forEach(drop);
+    local?.getTracks().forEach(t=>t.stop());local=null;
+    if(session){remove(R(`peers/${uid}`));remove(R(`inbox/${uid}`))}
+    session=null;busy=false;tiles.replaceChildren();start();
+  }
+
+  function start(){
+    stat.textContent="Go live or just watch";
+    bar.replaceChildren(button("Video call",()=>join("video"),"go"),button("Audio call",()=>join("audio"),"go"),button("Watch",()=>join("watch")));
+  }
+  start();
+  return {el,stop(){dead=true;leave()}};
+}
+
 const val=async p=>(await get(R(p))).val()||{};
 const btn=(text,fn,alt)=>{const b=h(`<button type="button" class="btn${alt?" alt":""}"></button>`);b.textContent=text;b.onclick=async()=>{b.disabled=true;try{await fn()}catch{toast("That didn't work. Check your rules.")}b.disabled=false};return b};
 const label=t=>{const e=h(`<b></b>`);e.textContent=t;return e};
@@ -927,11 +1068,12 @@ async function joinRoom(id,name,priv,host){
       await update(ref(db),u);toast("Friends invited");
     }),btn("End room",async()=>{const u={[`${priv?"privateRooms":"publicRooms"}/${id}`]:null};Object.keys(await val(`friends/${me.uid}`)).forEach(f=>u[`roomInvites/${f}/${id}`]=null);await update(ref(db),u);closeSheet()},true));
   }
-  openSheet(name,body,input);
+  const live=liveCall(db,id,me.uid,myName());
+  openSheet(name,[live.el,...body],input);
   const offChat=onValue(query(R(`roomData/${id}/chat`),limitToLast(50)),s=>{const rows=[];s.forEach(c=>{rows.push(label(`${c.val().name}: ${c.val().text}`))});log.replaceChildren(...rows)});
   const offWho=onValue(R(`roomData/${id}/members`),s=>who.textContent="In room: "+Object.values(s.val()||{}).join(", "));
   onDisconnect(mine).remove();
-  unsub=()=>{offChat();offWho();remove(mine)};
+  unsub=()=>{live.stop();offChat();offWho();remove(mine)};
 }
 $("#rooms").onclick=()=>openRooms().catch(()=>toast("Couldn't load rooms. Check your rules."));
 
