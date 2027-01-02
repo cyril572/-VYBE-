@@ -4,895 +4,1059 @@
 
 <head>
 
-<meta charset="UTF-8">
+  <meta charset="UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<meta name="theme-color" content="#000000">
+  <meta name="google-site-verification" content="ZCoBk4eW_uTewnlCe49oMVJM2zLU5IPsgqUwPX26pBg">
 
-<meta name="google-site-verification" content="ZCoBk4eW_uTewnlCe49oMVJM2zLU5IPsgqUwPX26pBg">
+  <meta name="theme-color" content="#000000">
 
-<title>VYBE — Create. Connect. Earn.</title>
+  <title>VYBE — Create. Connect. Earn.</title>
 
-<link rel="icon" type="image/jpeg" href="favicon.jpeg">
+  <link rel="icon" href="favicon.jpeg">
 
-<style>
+  <style>
 
-:root {
+    * {
 
-  --primary: #8b3dff;
+      margin: 0;
 
-  --primary-dark: #7328e0;
+      padding: 0;
 
-  --lavender: #1b1a20;
+      box-sizing: border-box;
 
-  --text: #f6f5f8;
+    }
 
-  --muted: #9c99a6;
+    :root {
 
-  --white: #000000;
+      --purple: #9138ff;
 
-}
+      --light-purple: #b58aff;
 
-* {
+      --background: #000000;
 
-  margin: 0;
+      --white: #f8f7fb;
 
-  padding: 0;
+      --muted: #9b97a3;
 
-  box-sizing: border-box;
+    }
 
-}
+    html, body {
 
-html, body {
+      width: 100%;
 
-  background: #000;
+      min-height: 100%;
 
-  color: var(--text);
+      background: var(--background);
 
-  font-family: -apple-system, BlinkMacSystemFont,
+      color: var(--white);
 
-    "Segoe UI", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
 
-  min-height: 100%;
+                   Arial, sans-serif;
 
-  overflow-x: hidden;
+    }
 
-}
+    body {
 
-/* ==========================
+      overflow: hidden;
 
-   VYBE ANIMATED INTRO
+    }
 
-========================== */
+    /* =================================
 
-#splash {
+       ANIMATED V SPLASH SCREEN
 
-  position: fixed;
+    ================================= */
 
-  inset: 0;
+    .splash {
 
-  z-index: 9999;
+      position: fixed;
 
-  background: #000;
+      inset: 0;
 
-  display: flex;
+      z-index: 100;
 
-  align-items: center;
+      display: flex;
 
-  justify-content: center;
+      align-items: center;
 
-  overflow: hidden;
+      justify-content: center;
 
-  opacity: 1;
+      background:
 
-  visibility: visible;
+        radial-gradient(ellipse at center, #1b0d2c 0%, #08040f 48%, #000 100%);
 
-  transition:
+      transition: opacity 1s ease, visibility 1s ease;
 
-    opacity .75s ease,
+    }
 
-    visibility .75s ease;
+    .splash.hide {
 
-}
+      opacity: 0;
 
-#splash.out {
+      visibility: hidden;
 
-  opacity: 0;
+      pointer-events: none;
 
-  visibility: hidden;
+    }
 
-  pointer-events: none;
+    .logo-area {
 
-}
+      display: flex;
 
-.splash-content {
+      flex-direction: column;
 
-  display: flex;
+      align-items: center;
 
-  align-items: center;
+      gap: 17px;
 
-  justify-content: center;
+    }
 
-  width: 100%;
+    .block-logo {
 
-  padding: 20px;
+      width: min(76vw, 290px);
 
-}
+      height: min(68vw, 250px);
 
-.splash-logo {
+      display: grid;
 
-  display: block;
+      grid-template-columns: repeat(9, 1fr);
 
-  width: min(86vw, 430px);
+      grid-template-rows: repeat(8, 1fr);
 
-  aspect-ratio: 1 / 1;
+      gap: 5px;
 
-  object-fit: cover;
+      filter: drop-shadow(0 0 18px #963cff45);
 
-  border-radius: 50%;
+    }
 
-  background: #000;
+    .v-block {
 
-  opacity: 0;
+      opacity: 0;
 
-  transform: scale(.65) rotate(-8deg);
+      border-radius: 5px;
 
-  box-shadow:
+      background: linear-gradient(
 
-    0 0 0 rgba(139,61,255,0),
+        145deg,
 
-    0 0 55px rgba(139,61,255,.0);
+        #f4d7ff,
 
-  animation:
+        #c084fc 30%,
 
-    logoReveal 1.35s
+        #9333ea 65%,
 
-    cubic-bezier(.16,1,.3,1)
+        #6415c5
 
-    .15s forwards,
+      );
 
-    logoGlow 2.4s ease-in-out
+      box-shadow:
 
-    1.5s infinite alternate;
+        inset 1px 1px 3px #ffffff80,
 
-}
+        inset -2px -2px 4px #35006c70,
 
-@keyframes logoReveal {
+        0 0 9px #963cff65;
 
-  0% {
+      animation: blockFly 700ms cubic-bezier(.2,.8,.2,1) forwards;
 
-    opacity: 0;
+    }
 
-    transform: scale(.65) rotate(-8deg);
+    @keyframes blockFly {
 
-    filter: brightness(.4) blur(8px);
+      0% {
 
-  }
+        opacity: 0;
 
-  65% {
+        transform:
 
-    opacity: 1;
+          translate(var(--from-x), var(--from-y))
 
-    transform: scale(1.06) rotate(2deg);
+          rotate(var(--rotation)) scale(.2);
 
-    filter: brightness(1.2) blur(0);
+      }
 
-  }
+      65% {
 
-  100% {
+        opacity: 1;
 
-    opacity: 1;
+        transform: translate(0, -4px) scale(1.12);
 
-    transform: scale(1) rotate(0);
+      }
 
-    filter: brightness(1);
+      100% {
 
-  }
+        opacity: 1;
 
-}
+        transform: translate(0, 0) scale(1);
 
-@keyframes logoGlow {
+      }
 
-  from {
+    }
 
-    box-shadow:
+    .logo-area.complete .block-logo {
 
-      0 0 25px rgba(139,61,255,.12),
+      filter:
 
-      0 0 55px rgba(139,61,255,.08);
+        drop-shadow(0 0 12px #a855f7)
 
-  }
+        drop-shadow(0 0 25px #7625ed70);
 
-  to {
+      transition: filter 1s ease;
 
-    box-shadow:
+    }
 
-      0 0 40px rgba(139,61,255,.35),
+    .brand-name {
 
-      0 0 100px rgba(139,61,255,.18);
+      font-size: 37px;
 
-  }
+      font-weight: 900;
 
-}
+      letter-spacing: 9px;
 
-/* ==========================
+      opacity: 0;
 
-   WELCOME SCREEN
+      transform: translateY(12px);
 
-========================== */
+      transition: all .9s ease;
 
-.welcome-screen {
+    }
 
-  position: relative;
+    .brand-name.show {
 
-  min-height: 100vh;
+      opacity: 1;
 
-  min-height: 100dvh;
+      transform: translateY(0);
 
-  max-width: 480px;
+    }
 
-  margin: auto;
+    .splash-tagline {
 
-  padding:
+      color: #d8c5ed;
 
-    calc(24px + env(safe-area-inset-top, 0px))
+      font-size: 13px;
 
-    24px
+      letter-spacing: 3px;
 
-    calc(24px + env(safe-area-inset-bottom, 0px));
+      opacity: 0;
 
-  display: flex;
+      transform: translateY(8px);
 
-  flex-direction: column;
+      transition: all .9s ease;
 
-  overflow: hidden;
+    }
 
-  background: #000;
+    .splash-tagline.show {
 
-}
+      opacity: 1;
 
-.circle {
+      transform: translateY(0);
 
-  position: absolute;
+    }
 
-  border-radius: 50%;
+    .purple-line {
 
-  pointer-events: none;
+      width: 0;
 
-  z-index: 0;
+      height: 3px;
 
-}
+      margin-top: 20px;
 
-.circle-one {
+      border-radius: 20px;
 
-  width: 290px;
+      background: linear-gradient(
 
-  height: 290px;
+        90deg,
 
-  top: -110px;
+        #7625ed,
 
-  left: -125px;
+        #e9b5ff,
 
-  background: #1b1a20;
+        #7625ed
 
-}
+      );
 
-.circle-two {
+      box-shadow: 0 0 15px #a855f7;
 
-  width: 210px;
+      transition: width 1.1s ease;
 
-  height: 210px;
+    }
 
-  top: 115px;
+    .purple-line.show {
 
-  right: -110px;
+      width: 100px;
 
-  background: #2d1b49;
+    }
 
-}
+    /* =================================
 
-/* Brand */
+       WELCOME SCREEN
 
-.brand {
+    ================================= */
 
-  position: relative;
+    .welcome {
 
-  z-index: 2;
+      position: relative;
 
-  display: flex;
+      min-height: 100svh;
 
-  align-items: center;
+      width: 100%;
 
-  gap: 8px;
+      overflow: hidden;
 
-  margin: 0;
+      background: #000;
 
-}
+      display: flex;
 
-.logo {
+      flex-direction: column;
 
-  width: 48px;
+      justify-content: space-between;
 
-  height: 48px;
+      padding:
 
-  border-radius: 14px;
+        max(48px, env(safe-area-inset-top))
 
-  background: var(--primary);
+        48px
 
-  color: white;
+        max(55px, env(safe-area-inset-bottom));
 
-  display: grid;
+      opacity: 0;
 
-  place-items: center;
+      visibility: hidden;
 
-  font-size: 28px;
+      transition: opacity 1s ease;
 
-  font-weight: 800;
+      isolation: isolate;
 
-  box-shadow: 0 7px 18px rgba(128,56,232,.2);
+    }
 
-}
+    .welcome.show {
 
-.brand-name {
+      opacity: 1;
 
-  font-size: 25px;
+      visibility: visible;
 
-  font-weight: 850;
+    }
 
-  letter-spacing: -1px;
+    /* Decorative circles */
 
-}
+    .circle {
 
-/* Hero */
+      position: absolute;
 
-.hero {
+      border-radius: 50%;
 
-  position: relative;
+      pointer-events: none;
 
-  z-index: 2;
+      z-index: -1;
 
-  margin-top: auto;
+    }
 
-  margin-bottom: 24px;
+    .circle-one {
 
-}
+      width: 590px;
 
-.hero h1 {
+      height: 590px;
 
-  font-size: 36px;
+      background: #1b1a20;
 
-  line-height: 1.12;
+      top: -230px;
 
-  font-weight: 850;
+      left: -260px;
 
-  letter-spacing: -1.5px;
+    }
 
-}
+    .circle-two {
 
-.hero h1 span {
+      width: 420px;
 
-  display: block;
+      height: 420px;
 
-}
+      background: #2b1745;
 
-.hero h1 .earn {
+      top: 18%;
 
-  color: #b794ff;
+      right: -220px;
 
-}
+    }
 
-.hero p {
+    /* Top brand */
 
-  margin-top: 8px;
+    .top-brand {
 
-  color: var(--muted);
+      display: flex;
 
-  font-size: 16px;
+      align-items: center;
 
-  line-height: 1.6;
+      gap: 16px;
 
-}
+      position: relative;
 
-/* Buttons */
+      z-index: 2;
 
-.bottom-section {
+    }
 
-  position: relative;
+    .welcome-logo {
 
-  z-index: 2;
+      width: 96px;
 
-  margin: 0;
+      height: 96px;
 
-  display: flex;
+      border-radius: 27px;
 
-  flex-direction: column;
+      background: #9138ff;
 
-  gap: 8px;
+      display: flex;
 
-}
+      align-items: center;
 
-.btn {
+      justify-content: center;
 
-  position: relative;
+      font-size: 56px;
 
-  overflow: hidden;
+      font-weight: 900;
 
-  width: 100%;
+      color: white;
 
-  min-height: 56px;
+      box-shadow: 0 12px 35px #9138ff18;
 
-  border-radius: 16px;
+    }
 
-  border: none;
+    .top-brand h1 {
 
-  font-size: 16px;
+      font-size: 49px;
 
-  font-weight: 700;
+      font-weight: 900;
 
-  cursor: pointer;
+      letter-spacing: -2px;
 
-  transition: transform .15s, background-color .2s;
+    }
 
-}
+    /* Main welcome content */
 
-.btn:active {
+    .welcome-content {
 
-  transform: scale(.96);
+      width: 100%;
 
-}
+      position: relative;
 
-.btn-primary {
+      z-index: 2;
 
-  background: var(--primary);
+      margin-top: auto;
 
-  color: white;
+      padding-top: 65px;
 
-  box-shadow: 0 5px 14px rgba(128,56,232,.16);
+    }
 
-}
+    .headline {
 
-.btn-primary:hover {
+      font-size: clamp(44px, 8.5vw, 69px);
 
-  background: var(--primary-dark);
+      line-height: 1.16;
 
-}
+      font-weight: 900;
 
-.btn-secondary {
+      letter-spacing: -2.8px;
 
-  background: #1b1a20;
+    }
 
-  color: white;
+    .headline span {
 
-  border: 1px solid #2d2b34;
+      display: block;
 
-}
+    }
 
-.btn-secondary:hover {
+    .headline .earn {
 
-  background: #25222c;
+      color: var(--light-purple);
 
-}
+    }
 
-.terms {
+    .description {
 
-  color: var(--muted);
+      color: var(--muted);
 
-  font-size: 12px;
+      font-size: clamp(17px, 4vw, 30px);
 
-  text-align: center;
+      line-height: 1.5;
 
-  line-height: 1.7;
+      margin-top: 21px;
 
-  margin-top: 8px;
+      white-space: nowrap;
 
-}
+    }
 
-.terms a {
+    /* Buttons */
 
-  color: #b794ff;
+    .welcome-buttons {
 
-  text-decoration: none;
+      display: flex;
 
-  font-weight: 600;
+      flex-direction: column;
 
-}
+      gap: 15px;
 
-.bottom-section a {
+      margin-top: 50px;
 
-  display: inline-block;
+    }
 
-  padding: 8px 2px;
+    .welcome-buttons a {
 
-}
+      min-height: 113px;
 
-button:focus-visible,
+      width: 100%;
 
-a:focus-visible {
+      border-radius: 32px;
 
-  outline: 3px solid #c7a7ff;
+      display: flex;
 
-  outline-offset: 3px;
+      align-items: center;
 
-}
+      justify-content: center;
 
-/* Button ripple */
+      text-decoration: none;
 
-.ripple {
+      font-size: 32px;
 
-  position: absolute;
+      font-weight: 750;
 
-  border-radius: 50%;
+      transition: transform .2s ease, filter .2s ease;
 
-  background: #ffffff55;
+    }
 
-  transform: scale(0);
+    .welcome-buttons a:active {
 
-  animation: rip .5s ease-out forwards;
+      transform: scale(.98);
 
-  pointer-events: none;
+    }
 
-}
+    .create-btn {
 
-@keyframes rip {
+      color: #fff;
 
-  to {
+      background: #9138ff;
 
-    transform: scale(1);
+      box-shadow: 0 12px 35px #9138ff18;
 
-    opacity: 0;
+    }
 
-  }
+    .login-btn {
 
-}
+      color: #fff;
 
-/* Welcome entrance */
+      background: #1b1a20;
 
-.ready .brand,
+      border: 2px solid #302d35;
 
-.ready .hero > *,
+    }
 
-.ready .bottom-section > * {
+    /* Footer */
 
-  animation: welcomeUp .6s
+    .welcome-footer {
 
-    cubic-bezier(.22,1,.36,1) both;
+      position: relative;
 
-}
+      z-index: 2;
 
-.ready .hero > * {
+      text-align: center;
 
-  animation-delay: .08s;
+      margin-top: 45px;
 
-}
+    }
 
-.ready .bottom-section > * {
+    .legal-text {
 
-  animation-delay: .16s;
+      color: var(--muted);
 
-}
+      font-size: 22px;
 
-@keyframes welcomeUp {
+      line-height: 1.8;
 
-  from {
+      white-space: nowrap;
 
-    opacity: 0;
+    }
 
-    translate: 0 16px;
+    .welcome-footer a {
 
-  }
+      color: var(--light-purple);
 
-  to {
+      text-decoration: none;
 
-    opacity: 1;
+      font-weight: 600;
 
-    translate: 0 0;
+    }
 
-  }
+    .founder-link {
 
-}
+      display: inline-block;
 
-/* Desktop */
+      margin-top: 48px;
 
-@media (min-width: 600px) {
+      font-size: 23px;
 
-  body {
+    }
 
-    background: #08070b;
+    /* Smaller phones */
 
-  }
+    @media (max-width: 600px) {
 
-  .welcome-screen {
+      .welcome {
 
-    box-shadow: 0 0 35px rgba(30,15,55,.05);
+        padding-left: 25px;
 
-    padding: 50px 35px 40px;
+        padding-right: 25px;
 
-  }
+        padding-top: max(35px, env(safe-area-inset-top));
 
-}
+        padding-bottom: max(35px, env(safe-area-inset-bottom));
 
-@media (max-height: 650px) {
+      }
 
-  .hero {
+      .welcome-logo {
 
-    margin-top: auto;
+        width: 68px;
 
-  }
+        height: 68px;
 
-  .welcome-screen {
+        border-radius: 20px;
 
-    padding-top: 20px;
+        font-size: 41px;
 
-  }
+      }
 
-}
+      .top-brand {
 
-@media (prefers-reduced-motion: reduce) {
+        gap: 13px;
 
-  *,
+      }
 
-  *::before,
+      .top-brand h1 {
 
-  *::after {
+        font-size: 36px;
 
-    animation-duration: .01ms !important;
+      }
 
-    animation-iteration-count: 1 !important;
+      .headline {
 
-    transition-duration: .01ms !important;
+        font-size: clamp(42px, 10vw, 58px);
 
-  }
+        letter-spacing: -2px;
 
-  .splash-logo {
+      }
 
-    opacity: 1;
+      .description {
 
-    transform: none;
+        font-size: clamp(15px, 4.1vw, 21px);
 
-  }
+        white-space: normal;
 
-}
+      }
 
-</style>
+      .welcome-buttons {
+
+        margin-top: 35px;
+
+        gap: 12px;
+
+      }
+
+      .welcome-buttons a {
+
+        min-height: 78px;
+
+        border-radius: 25px;
+
+        font-size: 23px;
+
+      }
+
+      .welcome-footer {
+
+        margin-top: 35px;
+
+      }
+
+      .legal-text {
+
+        font-size: clamp(13px, 3.6vw, 17px);
+
+        white-space: normal;
+
+      }
+
+      .founder-link {
+
+        margin-top: 35px;
+
+        font-size: 18px;
+
+      }
+
+      .circle-one {
+
+        width: 430px;
+
+        height: 430px;
+
+        top: -200px;
+
+        left: -230px;
+
+      }
+
+      .circle-two {
+
+        width: 420px;
+
+        height: 420px;
+
+        top: 18%;
+
+        right: -220px;
+
+      }
+
+    }
+
+    @media (max-width: 380px) {
+
+      .welcome {
+
+        padding-left: 21px;
+
+        padding-right: 21px;
+
+      }
+
+      .headline {
+
+        font-size: 41px;
+
+      }
+
+      .welcome-buttons a {
+
+        min-height: 70px;
+
+      }
+
+      .legal-text {
+
+        font-size: 13px;
+
+      }
+
+      .founder-link {
+
+        font-size: 17px;
+
+      }
+
+    }
+
+    @media (max-height: 700px) {
+
+      .welcome-content {
+
+        padding-top: 30px;
+
+      }
+
+      .welcome-buttons {
+
+        margin-top: 24px;
+
+      }
+
+      .welcome-buttons a {
+
+        min-height: 65px;
+
+      }
+
+      .welcome-footer {
+
+        margin-top: 25px;
+
+      }
+
+      .founder-link {
+
+        margin-top: 20px;
+
+      }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *, *::before, *::after {
+
+        animation-duration: .01ms !important;
+
+        transition-duration: .01ms !important;
+
+      }
+
+    }
+
+  </style>
 
 </head>
 
 <body>
 
-<!-- VYBE LOGO INTRO -->
+  <!-- ANIMATED V INTRO -->
 
-<div id="splash" role="status" aria-label="Welcome to VYBE">
+  <section class="splash" id="splash">
 
-  <div class="splash-content">
+    <div class="logo-area" id="logoArea">
 
-    <img
+      <div class="block-logo" id="blockLogo"></div>
 
-      class="splash-logo"
+      <div class="brand-name" id="brandName">VYBE</div>
 
-      src="vybe-logo.png"
+      <div class="splash-tagline" id="splashTagline">
 
-      alt="VYBE — Create. Connect. Earn."
+        Create. Connect. Earn.
 
-      fetchpriority="high"
+      </div>
 
-    >
+      <div class="purple-line" id="purpleLine"></div>
 
-  </div>
-
-</div>
-
-<!-- EXISTING WELCOME PAGE -->
-
-<main class="welcome-screen">
-
-  <div class="circle circle-one"></div>
-
-  <div class="circle circle-two"></div>
-
-  <header class="brand">
-
-    <div class="logo">V</div>
-
-    <div class="brand-name">VYBE</div>
-
-  </header>
-
-  <section class="hero">
-
-    <h1>
-
-      <span>Create.</span>
-
-      <span>Connect.</span>
-
-      <span class="earn">Earn.</span>
-
-    </h1>
-
-    <p>The home for African creators.</p>
+    </div>
 
   </section>
 
-  <section class="bottom-section">
+  <!-- VYBE WELCOME SCREEN -->
 
-    <button
+  <main class="welcome" id="welcome">
 
-      class="btn btn-primary"
+    <!-- Background decoration -->
 
-      id="createAccountBtn"
+    <div class="circle circle-one"></div>
 
-      type="button">
+    <div class="circle circle-two"></div>
 
-      Create account
+    <!-- Logo at the top -->
 
-    </button>
+    <header class="top-brand">
 
-    <button
+      <div class="welcome-logo">V</div>
 
-      class="btn btn-secondary"
+      <h1>VYBE</h1>
 
-      id="loginBtn"
+    </header>
 
-      type="button">
+    <!-- Main content -->
 
-      Log in
+    <section class="welcome-content">
 
-    </button>
+      <h2 class="headline">
 
-    <p class="terms">
+        <span>Create.</span>
 
-      By continuing you agree to our
+        <span>Connect.</span>
 
-      <a href="terms.html">Terms</a>
+        <span class="earn">Earn.</span>
 
-      and
+      </h2>
 
-      <a href="privacy.html">Privacy Policy</a>,
+      <p class="description">
 
-      <b>
+        The home for African creators.
 
-        <a href="founder.html" class="terms">
+      </p>
 
-          About the founder
+      <div class="welcome-buttons">
+
+        <a href="signup.html" class="create-btn">
+
+          Create account
 
         </a>
 
-      </b>
+        <a href="login.html" class="login-btn">
 
-    </p>
+          Log in
 
-  </section>
+        </a>
 
-</main>
+      </div>
 
-<script>
+    </section>
 
-/* ==========================
+    <!-- Footer links -->
 
-   EXISTING NAVIGATION
+    <footer class="welcome-footer">
 
-========================== */
+      <p class="legal-text">
 
-const createAccountBtn =
+        By continuing you agree to our
 
-  document.getElementById("createAccountBtn");
+        <a href="terms.html">Terms</a>
 
-const loginBtn =
+        and
 
-  document.getElementById("loginBtn");
+        <a href="privacy.html">Privacy Policy</a>.
 
-createAccountBtn.addEventListener("click", () => {
+      </p>
 
-  window.location.href = "signup.html";
+      <a href="founder.html" class="founder-link">
 
-});
+        About the founder
 
-loginBtn.addEventListener("click", () => {
+      </a>
 
-  window.location.href = "login.html";
+    </footer>
 
-});
+  </main>
 
-/* ==========================
+  <script>
 
-   ANIMATED SPLASH CONTROL
+    const blockLogo = document.getElementById("blockLogo");
 
-========================== */
+    const logoArea = document.getElementById("logoArea");
 
-const splash = document.getElementById("splash");
+    const brandName = document.getElementById("brandName");
 
-const main = document.querySelector(".welcome-screen");
+    const splashTagline = document.getElementById("splashTagline");
 
-const reducedMotion =
+    const purpleLine = document.getElementById("purpleLine");
 
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const splash = document.getElementById("splash");
 
-main.inert = true;
+    const welcome = document.getElementById("welcome");
 
-const pageLoaded = new Promise(resolve => {
+    // V formation made from individual blocks
 
-  if (document.readyState === "complete") {
+    const pattern = [
 
-    resolve();
+      [1, 9],
 
-  } else {
+      [1, 2, 8, 9],
 
-    window.addEventListener("load", resolve, { once: true });
+      [2, 3, 7, 8],
 
-  }
+      [3, 4, 6, 7],
 
-});
+      [3, 4, 6, 7],
 
-async function startVYBE() {
+      [4, 5, 6],
 
-  // Give the complete logo animation time to play.
+      [4, 5, 6],
 
-  const introTime = reducedMotion ? 500 : 3500;
+      [4, 5, 6]
 
-  await Promise.all([
+    ];
 
-    pageLoaded,
+    let count = 0;
 
-    new Promise(resolve => setTimeout(resolve, introTime))
+    const delayBetweenBlocks = 65;
 
-  ]);
+    const blockDuration = 700;
 
-  // Fade away the logo screen.
+    const directions = [
 
-  splash.classList.add("out");
+      ["-90px", "-80px"],
 
-  await new Promise(resolve => setTimeout(resolve, 800));
+      ["90px", "-70px"],
 
-  splash.remove();
+      ["-70px", "90px"],
 
-  main.inert = false;
+      ["80px", "80px"],
 
-  main.classList.add("ready");
+      ["0px", "-110px"],
 
-}
+      ["0px", "100px"]
 
-startVYBE();
+    ];
 
-/* ==========================
+    pattern.forEach((row, rowIndex) => {
 
-   BUTTON RIPPLE
+      row.forEach((column) => {
 
-========================== */
+        const block = document.createElement("div");
 
-document.querySelectorAll(".btn").forEach(btn => {
+        block.className = "v-block";
 
-  btn.addEventListener("pointerdown", e => {
+        block.style.gridRow = rowIndex + 1;
 
-    const box = btn.getBoundingClientRect();
+        block.style.gridColumn = column;
 
-    const size = box.width * 2;
+        const direction = directions[count % directions.length];
 
-    const dot = document.createElement("span");
+        block.style.setProperty("--from-x", direction[0]);
 
-    dot.className = "ripple";
+        block.style.setProperty("--from-y", direction[1]);
 
-    dot.style.cssText = `
+        block.style.setProperty(
 
-      width:${size}px;
+          "--rotation",
 
-      height:${size}px;
+          (count % 2 === 0 ? 100 : -100) + "deg"
 
-      left:${e.clientX - box.left - size / 2}px;
+        );
 
-      top:${e.clientY - box.top - size / 2}px;
+        block.style.animationDelay =
 
-    `;
+          (count * delayBetweenBlocks) + "ms";
 
-    btn.append(dot);
+        blockLogo.appendChild(block);
 
-    dot.onanimationend = () => dot.remove();
+        count++;
 
-  });
+      });
 
-});
+    });
 
-</script>
+    const formationDuration =
+
+      (count - 1) * delayBetweenBlocks + blockDuration;
+
+    function wait(ms) {
+
+      return new Promise(resolve => setTimeout(resolve, ms));
+
+    }
+
+    async function startSplash() {
+
+      // Wait until every block has completed the V
+
+      await wait(formationDuration + 250);
+
+      logoArea.classList.add("complete");
+
+      await wait(350);
+
+      brandName.classList.add("show");
+
+      await wait(650);
+
+      splashTagline.classList.add("show");
+
+      await wait(550);
+
+      purpleLine.classList.add("show");
+
+      await wait(1400);
+
+      // Reveal the welcome screen
+
+      splash.classList.add("hide");
+
+      welcome.classList.add("show");
+
+      document.body.style.overflow = "auto";
+
+    }
+
+    startSplash();
+
+  </script>
 
 </body>
 
