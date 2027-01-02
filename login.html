@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#000000">
 <title>Log in | VYBE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,6 +65,38 @@ input:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<style>/* VYBE night theme */
+:root{color-scheme:dark;--bg:#000;--surface:#1b1a20;--line:#2d2b34;--track:#4a4754;--text:#f6f5f8;--muted:#9c99a6;--brand:#8b3dff;--brand-dark:#b794ff}
+html,body{background:#000;color:#f6f5f8}
+input,select,textarea{background-color:#121116;color:#f6f5f8}
+.bar{background:#000}
+dialog,.btn-google,.btn-outline,.btn.alt{background:#121116;color:#f6f5f8}
+</style>
+<style>/* spacing 8/16/24 + motion */
+.auth{padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px))}
+.auth header{margin:0 0 24px}.auth h1{margin:24px 0 8px!important;text-shadow:none!important;font-size:28px!important}
+.auth .sub{margin:0}
+.auth form{display:flex;flex-direction:column;gap:16px}
+.field{display:flex;flex-direction:column;gap:8px;margin:0}
+.auth input{min-height:56px;border-radius:16px;font-size:16px;transition:border-color .2s,box-shadow .2s}
+.auth input:focus{box-shadow:0 0 0 4px #8b3dff33}
+.auth .btn{min-height:56px;border-radius:16px;margin:0;position:relative;overflow:hidden;transition:transform .15s}
+.auth .btn:active{transform:scale(.96)}
+#toggle-pw{min-width:56px;min-height:44px}
+.forgot{align-self:flex-end;padding:8px 0;margin:-8px 0}
+.divider{margin:24px 0}.switch a{display:inline-block;padding:12px 4px}
+#submit:disabled::after,#google:disabled::after{content:"";display:inline-block;width:16px;height:16px;margin-left:8px;vertical-align:-3px;border:2px solid;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+.error:not([hidden]){animation:shake .4s}
+.auth>*{animation:up .5s cubic-bezier(.22,1,.36,1) backwards}
+.auth>:nth-child(2){animation-delay:.08s}.auth>:nth-child(3){animation-delay:.16s}.auth>:nth-child(n+4){animation-delay:.24s}
+.brand span{display:inline-flex}.brand b{animation:up .5s cubic-bezier(.34,1.56,.64,1) backwards}
+.ripple{position:absolute;border-radius:50%;background:#fff5;transform:scale(0);animation:rip .5s ease-out forwards;pointer-events:none}
+@keyframes up{from{opacity:0;translate:0 16px}}
+@keyframes spin{to{rotate:360deg}}
+@keyframes shake{25%,75%{translate:-8px 0}50%{translate:8px 0}}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
 </head>
 <body>
 <main class="auth">
@@ -73,7 +105,7 @@ input:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 
       <defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a66bff"/><stop offset="1" stop-color="#5b1fd6"/></linearGradient></defs>
       <path d="M2 4h30l18 34L68 4h30L62 76H38z" fill="url(#vg)"/>
     </svg>
-    <span>VYBE</span>
+    <span aria-label="VYBE"><b>V</b><b>Y</b><b>B</b><b>E</b></span>
   </div>
 
   <header>
@@ -222,6 +254,15 @@ googleBtn.addEventListener("click", async () => {
     googleBtn.disabled = false;
   }
 });
+</script>
+<script>
+document.querySelectorAll(".brand b").forEach((l,i)=>l.style.animationDelay=i*.1+"s");
+document.querySelectorAll(".btn").forEach(btn=>btn.addEventListener("pointerdown",e=>{
+  const r=btn.getBoundingClientRect(),d=r.width*2,dot=document.createElement("span");
+  dot.className="ripple";
+  dot.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+  btn.append(dot);dot.onanimationend=()=>dot.remove();
+}));
 </script>
 </body>
 </html>
