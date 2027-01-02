@@ -8,10 +8,10 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#000000">
 <meta name="google-site-verification" content="ZCoBk4eW_uTewnlCe49oMVJM2zLU5IPsgqUwPX26pBg" />
   <title>VYBE — Create. Connect. Earn.</title>
-  <link rel="icon" type="image/jpeg" href="favicon.jpg">
+  <link rel="icon" type="image/jpeg" href="favicon.jpeg">
 
   <style>
 
@@ -387,9 +387,54 @@
 
   </style>
 
+<style>
+#splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#000;color:#fff;transition:opacity .5s}
+#splash.out{opacity:0}
+#splash .mark{width:88px;height:88px;border-radius:26px;background:#8b3dff;display:grid;place-items:center;font-size:52px;font-weight:800;animation:in .7s cubic-bezier(.22,1,.36,1) both}
+#splash strong{font-size:40px;letter-spacing:2px}
+#splash p{color:#b8b4c2}
+#splash .bar{width:120px;height:4px;margin-top:24px;border-radius:9px;background:#26232e;overflow:hidden}
+#splash .bar i{display:block;height:100%;background:#8b3dff;animation:fill 2.5s ease-in-out both}
+@keyframes in{from{opacity:0;transform:scale(.7)}}
+@keyframes fill{from{width:0}}
+</style>
+<noscript><style>#splash{display:none}</style></noscript>
+<style>/* VYBE night theme */
+:root{--white:#000;--primary:#8b3dff;--primary-dark:#7328e0;--lavender:#1b1a20;--lavender-dark:#2d2b34;--text:#f6f5f8;--muted:#9c99a6}
+.welcome-screen{background:#000}.circle-one,.circle-two{display:none}.hero h1 .earn{color:#b794ff}
+.btn-primary{background:#8b3dff}.btn-secondary,.btn-secondary:hover{background:#1b1a20;border-color:#2d2b34;color:#fff}.terms a{color:#b794ff}
+html,body{background:#000}
+</style>
+<style>/* spacing 8/16/24 + motion */
+.welcome-screen{min-height:100dvh;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px))}
+.brand{gap:8px;margin:0}
+.hero{margin-top:auto;margin-bottom:24px}
+.hero p{margin-top:8px;font-size:16px}
+.bottom-section{margin:0;gap:8px}
+.btn{min-height:56px;border-radius:16px;font-size:16px;transition:transform .15s,background-color .2s}
+.btn:active{transform:scale(.96)}
+.terms{margin-top:8px;font-size:12px}
+.bottom-section a{display:inline-block;padding:8px 2px}
+.ripple{position:absolute;border-radius:50%;background:#fff5;transform:scale(0);animation:rip .5s ease-out forwards;pointer-events:none}
+.btn{position:relative;overflow:hidden}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.ready .brand,.ready .hero>*,.ready .bottom-section>*{animation:up .6s cubic-bezier(.22,1,.36,1) both}
+.ready .hero>*{animation-delay:.08s}.ready .bottom-section>*{animation-delay:.16s}
+@keyframes up{from{opacity:0;translate:0 16px}}
+#splash strong{display:flex}
+#splash strong b,#splash p,#splash .mark{opacity:0}
+#splash .mark{animation:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}#splash strong b,#splash p,#splash .mark{opacity:1}}
+</style>
 </head>
 
 <body>
+  <div id="splash" role="status">
+    <div class="mark" aria-hidden="true">V</div>
+    <strong aria-label="VYBE"><b>V</b><b>Y</b><b>B</b><b>E</b></strong>
+    <p>Create. Connect. Earn.</p>
+    <div class="bar" aria-hidden="true"><i></i></div>
+  </div>
 
   <main class="welcome-screen">
 
@@ -498,6 +543,39 @@
 
     });
 
+  </script>
+
+<script>
+    // Splash: each animation is a promise (.finished), so the steps run in order
+    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const pageLoaded = new Promise(resolve => window.addEventListener("load", resolve, { once: true }));
+    const splash = document.getElementById("splash");
+    const main = document.querySelector(".welcome-screen");
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const play = (el, from, delay = 0) => el.animate(
+      [{ opacity: 0, transform: from }, { opacity: 1, transform: "none" }],
+      { duration: calm ? 1 : 500, delay: calm ? 0 : delay, easing: "cubic-bezier(.34,1.56,.64,1)", fill: "forwards" }
+    ).finished;
+
+    async function intro() {
+      await play(splash.querySelector(".mark"), "scale(.3) rotate(-30deg)");
+      await Promise.all([...splash.querySelectorAll("b")].map((l, i) => play(l, "translateY(32px)", i * 100)));
+      await play(splash.querySelector("p"), "translateY(8px)");
+    }
+
+    main.inert = true;
+    Promise.all([intro(), wait(2500), Promise.race([pageLoaded, wait(5000)])])
+      .catch(() => {})
+      .then(() => { splash.classList.add("out"); return wait(500); })
+      .then(() => { splash.remove(); main.inert = false; main.classList.add("ready"); });
+
+    document.querySelectorAll(".btn").forEach(btn => btn.addEventListener("pointerdown", e => {
+      const box = btn.getBoundingClientRect(), size = box.width * 2, dot = document.createElement("span");
+      dot.className = "ripple";
+      dot.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - box.left - size / 2}px;top:${e.clientY - box.top - size / 2}px`;
+      btn.append(dot);
+      dot.onanimationend = () => dot.remove();
+    }));
   </script>
 
 </body>
